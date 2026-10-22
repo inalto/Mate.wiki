@@ -19,6 +19,8 @@ Phase 1 (foundation and ink editor) is complete:
 
 Planned next: rich content (text, shapes, images, tables, code, math, graphs, PDF), then an optional AI tutor behind a pluggable `Recognizer` trait (bring your own API key), importers for GoodNotes/Notability/OneNote, and polish. See [[Roadmap]].
 
+Source: https://github.com/inalto/Mate
+
 ## Pages
 
 - [[Architecture]] — crates, processes, IPC, rendering layers

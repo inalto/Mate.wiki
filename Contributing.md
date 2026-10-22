@@ -6,9 +6,6 @@
 crates/mate-core/      pure Rust: model, geometry, settings, storage (SQLite), archive
 src-tauri/             Tauri shell: commands, AppState, close gate, config, icons
 src/                   React + TypeScript frontend (see Architecture)
-docs/analysis/         behaviour specs the design was derived from
-docs/superpowers/plans structured, task-by-task implementation plans per phase
-docs/wiki/             source of these wiki pages
 .github/workflows/     CI build matrix
 ```
 
@@ -25,7 +22,7 @@ docs/wiki/             source of these wiki pages
 
 ## Review process
 
-Work is planned per phase as numbered tasks. Each task is implemented in isolation, reviewed for spec compliance and quality, fixed in bounded rounds, then the whole branch gets a final review before merge. Review findings that are deferred are listed in the plan ledger so they are not lost.
+Work is planned per phase as numbered tasks. Each task is implemented in isolation, reviewed for spec compliance and quality, fixed in bounded rounds, then the whole branch gets a final review before merge. Deferred review findings are tracked as issues so they are not lost.
 
 ## Reporting bugs
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-Each phase ships working, tested software on its own. Plans live in `docs/superpowers/plans/`.
+Each phase ships working, tested software on its own.
 
 | Phase | Status | Delivers |
 |---|---|---|
