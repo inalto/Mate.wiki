@@ -6,7 +6,7 @@ It is built with **Tauri 2** (Rust shell + core crate) and a **React 19 / TypeSc
 
 ## Status
 
-Phase 1 (foundation and ink editor) is complete:
+Phases 1 and 2 are complete (v0.2.0):
 
 - Books → sections → pages (nestable) with shelves, favourites, trash with retention
 - Pen, highlighter and fountain pen with presets, palettes and recent colours
@@ -16,8 +16,12 @@ Phase 1 (foundation and ink editor) is complete:
 - PNG and SVG export, `.mate` archive export/import
 - Safe close: pending ink is flushed before the window closes; a recovery file is written if it can't be
 - Four themes: light, dark, sepia, high-contrast
+- Shapes (drawn or recognised from ink), scribble-to-erase
+- Rich text boxes, tables, code blocks, typed math (MathLive/KaTeX), 2D graphs
+- Images and PDF import (annotate on top of any PDF), PDF and LaTeX export
+- Insert-space tool, align/distribute, `.mate` archives carry images and PDFs
 
-Planned next: rich content (text, shapes, images, tables, code, math, graphs, PDF), then an optional AI tutor behind a pluggable `Recognizer` trait (bring your own API key), importers for GoodNotes/Notability/OneNote, and polish. See [[Roadmap]].
+Planned next: an optional AI tutor behind a pluggable `Recognizer` trait (bring your own API key), importers for GoodNotes/Notability/OneNote, and polish. See [[Roadmap]].
 
 Source: https://github.com/inalto/Mate
 
