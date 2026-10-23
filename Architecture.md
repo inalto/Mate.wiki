@@ -24,7 +24,7 @@
 
 ## Principles
 
-- **Local-first.** Every write goes to SQLite on this machine first. There is no network path in Phase 1. The schema keeps `created_at`, `updated_at`, `deleted_at`, `version` and `last_write_id` on every row so a sync layer can be added later without a migration.
+- **Local-first.** Every write goes to SQLite on this machine first. The only network path is the optional AI tutor (Phase 3), which makes no call until the user gives consent and saves a key. The schema keeps `created_at`, `updated_at`, `deleted_at`, `version` and `last_write_id` on every row so a sync layer can be added later without a migration.
 - **The frontend never touches disk.** All persistence goes through `src/ipc/*.ts` wrappers over Tauri commands. SQLite, settings, thumbnails, exports and recovery files are written by Rust.
 - **Core is testable without a window.** `mate-core` has no Tauri dependency; its storage, model, settings and archive code is unit-tested with `cargo test`.
 - **Pen first.** The canvas uses pointer capture, coalesced and predicted events, a static snapshot bitmap plus a live interaction layer, so a stroke is drawn on the frame it arrives.
@@ -35,7 +35,9 @@
 |---|---|
 | `routes/` | Screens. `Editor` mounts one or two `CanvasView` panes (split view) and the chrome. |
 | `components/` | Shell, sidebar, tabs, top bar, toolbar, preset menu, selection bar, dialogs, toast. |
-| `stores/` | zustand stores. `notebook` (tree + trash), `settings`, `tabs`, `editor` (one instance per pane via `createEditorStore()`; `useFocusedEditor()` targets the focused pane). |
+| `stores/` | zustand stores. `notebook` (tree + trash), `settings`, `tabs`, `editor` (one instance per pane via `createEditorStore()`; `useFocusedEditor()` targets the focused pane), `tutor` (open card, reveal steps, card actions). |
+| `tutor/` | AI tutor pipeline: stroke segmentation, group manager (settle and retry schedule), capture to PNG, context lines, verdict mapping, `pipeline.ts` (one check), `useTutor` (per-pane session, publishes `useTutorViews`), `overlay.ts` (markers, hit test, hover label), `TutorCard`. |
+| `practice/` | Placing generated practice questions on a new page as one undo step. |
 | `canvas/` | Camera math, background pattern generation, pointer adapter (palm rejection, pen buttons, pinch), `SnapshotCache`, gesture handling, stroke commit pipeline, tool interactions. |
 | `ink/` | Pure geometry: point normalisation, stabiliser, pen parameters, capsule runs, resampling, theme ink colour map, `renderStroke`. No React. |
 | `tools/` | Pure editing logic: eraser (whole/partial), lasso, history (undo/redo), spatial index, z-order. |
@@ -47,7 +49,14 @@
 
 - **Commands** are thin: lock `AppState.storage`, call into `mate-core`, map errors to `String`. Long operations (dialogs, archive import, file writes) run in `spawn_blocking`.
 - **`CloseGate`** (`commands/lifecycle.rs`) is a pure state machine for the close handshake: on `CloseRequested` the window is held, JS is asked to flush, an 8 s watchdog cancels, and the gate *fails open* if the frontend never acknowledges (so a dead webview can still be closed).
-- **Storage** (`crates/mate-core/src/storage/`): `schema.sql` applied at v1 via a `schema_version` table; WAL for file-backed databases; soft delete cascades by a shared timestamp so `restore` brings back exactly what was trashed together; limits (5000 elements/page, 50 000 points/stroke) are validated before any write.
+- **Storage** (`crates/mate-core/src/storage/`): ordered migrations `schema.sql` (v1) and `schema_v2.sql` (tutor tables) tracked in a `schema_version` table; WAL for file-backed databases; soft delete cascades by a shared timestamp so `restore` brings back exactly what was trashed together; limits (5000 elements/page, 50 000 points/stroke) are validated before any write.
+
+## AI tutor (Rust side)
+
+- `crates/mate-core/src/ai/`: `provider.rs` (the `Provider` trait, `AiError`), `anthropic.rs` and `openai.rs` (HTTP, 30 s timeout, retries on 429/5xx/network), `mock.rs` (tests never reach the network), `verdict.rs` (strict JSON verdict, mapped to the `code` shown on markers), `prompts.rs` (system and user text), `practice.rs`, `keystore.rs` (keys in the OS keychain via `keyring`, service `com.mate.notes`).
+- `src-tauri/src/commands/`: `ai.rs` (status is `{configured, provider, model}` only; keys never cross into the frontend), `recognize.rs` (a cached provider per key and model, a per-page concurrency gate, `run_gated`, consent checked again when a queued request runs), `ask.rs`, `practice.rs`, `semantics.rs`.
+- `crates/mate-core/src/semantics/`: `tfidf.rs` and `related.rs` (local similarity and page graph, edges at score 0.2 and above), `summary.rs` (text-only summaries and titles, input capped at 8 000 characters).
+- `crates/mate-core/src/storage/`: `recognition.rs` (verdicts keyed by page and group, element membership, invalidation on edit), `search.rs` (FTS5 with BM25), `semantics.rs` (cached summaries, keyed by content hash).
 
 ## Data flow for a stroke
 

@@ -6,7 +6,7 @@ It is built with **Tauri 2** (Rust shell + core crate) and a **React 19 / TypeSc
 
 ## Status
 
-Phases 1 and 2 are complete (v0.2.0):
+Phases 1, 2 and 3 are complete. Phase 2 shipped as v0.2.0; Phase 3 adds the optional AI tutor:
 
 - Books → sections → pages (nestable) with shelves, favourites, trash with retention
 - Pen, highlighter and fountain pen with presets, palettes and recent colours
@@ -21,12 +21,15 @@ Phases 1 and 2 are complete (v0.2.0):
 - Images and PDF import (annotate on top of any PDF), PDF and LaTeX export
 - Insert-space tool, align/distribute, `.mate` archives carry images and PDFs
 
-Planned next: an optional AI tutor behind a pluggable `Recognizer` trait (bring your own API key), importers for GoodNotes/Notability/OneNote, and polish. See [[Roadmap]].
+- Optional AI tutor, off by default: handwritten maths checked by Anthropic or OpenAI with your own key, hints and explanations, ask about a line, search, summaries, related pages, a graph and practice questions
+
+Planned next: importers for GoodNotes/Notability/OneNote, then polish. See [[Roadmap]].
 
 Source: https://github.com/inalto/Mate
 
 ## Pages
 
+- [[AI Tutor]] — setup, providers, privacy, the Tutor settings, how checking works
 - [[Architecture]] — crates, processes, IPC, rendering layers
 - [[Data Model]] — books, sections, pages, elements, settings, storage
 - [[Ink Engine]] — input pipeline, stabiliser, stroke geometry, rendering
