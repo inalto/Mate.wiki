@@ -58,6 +58,13 @@
 - `crates/mate-core/src/semantics/`: `tfidf.rs` and `related.rs` (local similarity and page graph, edges at score 0.2 and above), `summary.rs` (text-only summaries and titles, input capped at 8 000 characters).
 - `crates/mate-core/src/storage/`: `recognition.rs` (verdicts keyed by page and group, element membership, invalidation on edit), `search.rs` (FTS5 with BM25), `semantics.rs` (cached summaries, keyed by content hash).
 
+## Import (Rust side)
+
+- `crates/mate-core/src/import/`: `sniff` (format by content) → `parse` (format module → a neutral `ImportDocument`) → `place_document` (scales pages onto Mate sheets, one transaction per page, fingerprints for re-import). Parsing never touches storage.
+- Format modules: `goodnotes.rs`, `notability.rs`, `onenote.rs` (wraps `onenote_parser`, MPL-2.0, unmodified), `freenotes.rs`, `samsung.rs`. Protobuf wire reader in `pb.rs`; `zipsrc.rs` is the only zip access point.
+- Guards: zip entry count and unpacked-byte budget checked before any entry is read; duplicate and unsafe entry names rejected; LZ4 output counted against the budget and blocks rejected before allocation; plist event and size caps (Notability); `.onepkg` declared sizes and decompression work checked before unpacking. Per-file caps and the 60 s deadline are set in `ImportLimits`; nesting depth is bounded in the protobuf reader.
+- `src-tauri/src/commands/import.rs` runs each file in `spawn_blocking` (one import at a time), `open_files.rs` routes opened paths. The smoke example `crates/mate-core/examples/import_smoke.rs` runs the same pipeline into an in-memory store.
+
 ## Data flow for a stroke
 
 1. Pointer events → `createPointerAdapter` (capture, coalesced points, palm rules) → `CanvasView`.
