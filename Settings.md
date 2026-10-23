@@ -1,0 +1,150 @@
+# Settings
+
+Open **Settings** from the More menu in the top bar. The pane has a list of sections on the left, grouped as General, Appearance, Writing, Intelligence and System. The search box at the top finds settings by name, jumps to the first match and briefly highlights its row. Each row saves as you change it; sliders and colour pickers save after a short pause and when you leave them.
+
+Settings are stored in `settings.json` in the app data folder. A value of the wrong type is replaced by its default, and the rest of the file is kept.
+
+## Sections
+
+### General
+- **Handedness** (right or left): which side the sidebar and tool strips sit on.
+- **Library view**: Recent, Shelves or A to Z.
+- **Sidebar layout**: Split (sections and pages) or Stacked.
+- **Shortcut hints**: Always, Until learned, or Never. Controls the tooltips on toolbar buttons; see [Keyboard shortcuts](Shortcuts).
+- **Show zoom level**: a small zoom percentage in the editor.
+- **Default export format**: PDF, PNG, SVG, LaTeX or Mate archive.
+
+### Appearance
+
+#### Theme
+- **Theme**: Light, Dark, Sepia or High contrast.
+- **Invert images in dark mode**: black-and-white images are inverted on dark themes.
+
+#### Paper and layout
+- **Page mode**: Infinite (canvas) or Paper.
+- **Background**: Blank, Ruled, Ruled (no margin), Grid, Uniform grid or Dot grid.
+- **Page size**: A4, Letter, 16:9, 4:3 or Square. Applies to new paper-mode pages.
+- **Orientation**: Portrait or Landscape. Applies to new paper-mode pages.
+- **Align text to lines**: typed text snaps to the ruled lines.
+- **Snap to grid**: shapes, strokes and moves snap to the grid background.
+
+### Writing
+
+#### Pen and stylus
+- **Pen colour** and **Pen width**; **Highlighter colour** and **Highlighter width**.
+- **Stroke stabilisation** (0 to 100): smooths wobble; higher values lag the pen slightly.
+- **Fountain pen nib flatness** (0 to 100).
+- **Pen haptics (Windows)**: a buzz while you ink and a click when a shape snaps, on pens that support it. Only shown on Windows. Not yet verified on haptic pen hardware.
+- **Ink to shape**: hold the pen still at the end of a stroke to turn it into a shape. **Snap when lifting the pen** snaps it on release instead. **Hold time** is 300 to 2000 ms.
+- **Scribble to erase** and **Scribble sensitivity** (Less, Standard, More).
+- Defaults for new **text** (colour, size), **shapes** (type, stroke colour, fill colour, width, fill opacity) and the **eraser** (whole stroke or partial, width, erase shapes, erase images).
+
+#### Pen buttons
+- **Barrel button** and **Eraser end**: Eraser, Lasso or Nothing.
+
+#### Gestures and touch
+- **Palm rejection**: Off, Standard or High.
+- **Draw with finger**: off means fingers pan and zoom and the pen draws.
+- **Pinch to zoom**.
+- **Mouse wheel**: pans the page or zooms.
+
+### Intelligence
+
+#### Tutor and recognition
+- **AI provider** (Anthropic or OpenAI), model and key, and the permission to send ink to the provider. Nothing is sent until the permission is given and a key is saved. Keys are stored in the system keychain.
+- **Tutor**: read handwritten maths and point out mistakes. Needs AI set up.
+- **When to check**: As I write, or Only when I ask.
+- **Underline mistakes**, **Tick correct work**, **Show when checking**.
+
+See [AI tutor](AI-Tutor) for what is sent and when.
+
+#### Tutor interactions
+- **Double-tap ink to ask** and **Hold the pen on ink to ask**.
+
+### System
+
+- **Keyboard shortcuts**: change, unbind or reset each shortcut, and reset all. See [Keyboard shortcuts](Shortcuts).
+- **Trash**: keep deleted items for 7, 14, 30, 60 or 90 days, or forever.
+- **Backup**
+  - **Download backup** asks where to save, then writes one zip with every book (`books/NN-title.mate` and a `backup.json`). The zip itself is not importable: to restore, unzip it and import each `.mate` file.
+  - **Reset local data** asks for confirmation. It writes a recovery zip of your data first, deletes the library, settings and assets on this device, and restarts into the welcome flow. API keys in the system keychain are kept. If the recovery zip cannot be written, nothing is deleted.
+- **Updates**: **Check for updates on startup**, the version check and install. See [Updates](Updates).
+- **About**: the app version, and **Show welcome again**.
+
+## Key reference
+
+Defaults are the values in `src/model/constants.ts`; Rust reads the same values (a test checks that they match).
+
+| Key | Setting | Default |
+|---|---|---|
+| `theme` | Theme | `light` |
+| `invertImagesInDarkMode` | Invert images in dark mode | `true` |
+| `handedness` | Handedness | `right` |
+| `libraryView` | Library view | `recent` |
+| `sidebarLayout` | Sidebar layout | `split` |
+| `shortcutHintMode` | Shortcut hints | `always` |
+| `showZoomIndicator` | Show zoom level | `false` |
+| `defaultExportFormat` | Default export format | `pdf` |
+| `defaultPageMode` | Page mode | `canvas` (Infinite) |
+| `defaultBackground` | Background | `ruled` |
+| `defaultPageAspectRatio` | Page size | `a4` |
+| `defaultPageOrientation` | Orientation | `portrait` |
+| `alignTextToLines` | Align text to lines | `true` |
+| `snapToGrid` | Snap to grid | `false` |
+| `defaultPenColor` | Pen colour | `#000000` |
+| `defaultPenWidth` | Pen width | `4.11` |
+| `defaultHighlighterColor` | Highlighter colour | `#FDE047` |
+| `defaultHighlighterWidth` | Highlighter width | `20.06` |
+| `strokeStabilization` | Stroke stabilisation | `35` |
+| `fountainPenNibFlatness` | Fountain pen nib flatness | `35` |
+| `penHaptics` | Pen haptics (Windows) | `true` |
+| `inkToShape` | Ink to shape | `true` |
+| `inkToShapeSnapsOnRelease` | Snap when lifting the pen | `false` |
+| `inkToShapeDwellMs` | Hold time | `750` |
+| `scribbleToErase` | Scribble to erase | `true` |
+| `scribbleEraseSensitivity` | Scribble sensitivity | `standard` |
+| `defaultTextColor` | Text colour | `#000000` |
+| `defaultTextSize` | Text size | `21.77` |
+| `defaultShapeType` | Shape type | `rectangle` |
+| `defaultShapeStrokeColor` | Shape stroke colour | `#000000` |
+| `defaultShapeFillColor` | Shape fill colour | `transparent` |
+| `defaultShapeStrokeWidth` | Shape width | `2` |
+| `defaultShapeFillOpacity` | Shape fill opacity | `1` |
+| `defaultEraserType` | Eraser type | `stroke` (whole stroke) |
+| `defaultEraserWidth` | Eraser width | `20` |
+| `eraserEraseShapes` | Erase shapes | `true` |
+| `eraserEraseImages` | Erase images | `false` |
+| `penBarrelButtonAction` | Barrel button | `eraser` |
+| `penEraserButtonAction` | Eraser end | `eraser` |
+| `palmRejection` | Palm rejection | `high` |
+| `drawWithFinger` | Draw with finger | `false` |
+| `pinchToZoom` | Pinch to zoom | `true` |
+| `scrollBehavior` | Mouse wheel | `pan` |
+| `tutorEnabled` | Tutor | `true` (takes effect once AI is set up) |
+| `tutorMode` | When to check | `live` |
+| `tutorUnderlineErrors` | Underline mistakes | `true` |
+| `correctnessMode` | Tick correct work | `false` |
+| `tutorShowChecking` | Show when checking | `true` |
+| `tutorDoubleTapAsk` | Double-tap ink to ask | `true` |
+| `tutorHoldToAsk` | Hold the pen on ink to ask | `true` |
+| `aiProvider` | AI provider | `anthropic` |
+| `aiModel` | AI model (empty uses the provider default) | `""` |
+| `aiConsent` | AI permission (set in Tutor and recognition) | `null` (not given) |
+| `trashRetentionDays` | Keep deleted items for | `30` |
+| `keybindings` | Keyboard shortcut overrides (Keyboard shortcuts) | `[]` |
+| `checkUpdatesOnStartup` | Check for updates on startup | `true` |
+
+Set by the app, not in the pane:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `settingsVersion` | `1` | Format version of `settings.json` |
+| `dismissedHints` | `{}` | Shortcut hints the user has learned |
+| `staticSnapshotCache` | `true` | Cache of rendered page snapshots |
+| `conversionEnabled` | `true` | Ink conversion |
+| `tutorVerdictChangeGate` | `enforce` | Tutor verdict change gate |
+| `recentColors` | `[]` | Recent colours |
+| `toolbarPresets` | five pen, highlighter and fountain pen presets | Toolbar presets |
+| `onboardingDone` | `false` | Welcome flow finished |
+| `lastSeenVersion` | `""` | Version whose What's new notes were last shown |
+| `playgroundPageId` | `null` | The Playground page |

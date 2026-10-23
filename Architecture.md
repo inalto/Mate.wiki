@@ -3,7 +3,7 @@
 ```
 ┌──────────────────────────── desktop window (Tauri 2) ────────────────────────────┐
 │  WebView (React 19 + TypeScript, Vite)                                           │
-│   routes/  Home · Library · Trash · Settings · Editor                             │
+│   routes/  Home · Library · Trash · Settings · Welcome · Editor                   │
 │   canvas/  camera · background · input · snapshot cache · CanvasView             │
 │   ink/     normalize · stabilize · strokePoints · capsuleRuns · resample · render │
 │   tools/   eraser · lasso · history · spatialIndex · zorder                       │
@@ -24,7 +24,7 @@
 
 ## Principles
 
-- **Local-first.** Every write goes to SQLite on this machine first. The only network path is the optional AI tutor (Phase 3), which makes no call until the user gives consent and saves a key. The schema keeps `created_at`, `updated_at`, `deleted_at`, `version` and `last_write_id` on every row so a sync layer can be added later without a migration.
+- **Local-first.** Every write goes to SQLite on this machine first. The network paths are the optional AI tutor (Phase 3), which makes no call until the user gives consent and saves a key, and the update check against GitHub Releases, which can be turned off in Settings. The schema keeps `created_at`, `updated_at`, `deleted_at`, `version` and `last_write_id` on every row so a sync layer can be added later without a migration.
 - **The frontend never touches disk.** All persistence goes through `src/ipc/*.ts` wrappers over Tauri commands. SQLite, settings, thumbnails, exports and recovery files are written by Rust.
 - **Core is testable without a window.** `mate-core` has no Tauri dependency; its storage, model, settings and archive code is unit-tested with `cargo test`.
 - **Pen first.** The canvas uses pointer capture, coalesced and predicted events, a static snapshot bitmap plus a live interaction layer, so a stroke is drawn on the frame it arrives.
@@ -43,13 +43,27 @@
 | `tools/` | Pure editing logic: eraser (whole/partial), lasso, history (undo/redo), spatial index, z-order. |
 | `ipc/` | One async wrapper per Tauri command, plus `elementsQueue` — a coalescing write-behind queue (150 ms debounce, 200-item cap, deletes before upserts, per-page retry, `flushAll()` for close). |
 | `export/` | `scene.ts` (shared drawing of background + elements for a region), `renderToCanvas`, `renderToSvg`, `exportPage`. Thumbnails reuse `scene.ts`. |
-| `lifecycle/` | Safe-close handshake with Rust and the restart-recovery card. |
+| `lifecycle/` | Safe-close handshake with Rust and the restart-recovery card. `close.ts` (per-window close), `crossWindow.ts` (reacts to `notebook://changed` from other windows), `flushOnly.ts` (flush on request before an update installs). |
+| `routes/Settings/` | The settings pane: `nav.ts` (groups and sections), `search.ts` (index and fuzzy search), `rows.tsx` (the row kit: toggle, select, slider, colour, button rows), `sections/*` (one file per section). `pendingWiring.ts` lists keys not yet wired to the editor; it is empty. |
+| `keys/` | Shortcuts: `actions.ts` (the action set, labels, groups and default keys), `keybindings.ts` (combo parsing, overrides, collisions, reserved keys), `shortcuts.ts` and `editorCommands.ts` (dispatch, guarded by the modal depth), `useKeyMap.ts` (the live map for hints and the palette), `KeybindingsSection.tsx` and `ShortcutHelp.tsx`. `windowBridge.ts` opens a page in its own window. |
+| `onboarding/` | Launch checks (`LaunchChecks.tsx`, `launch.ts`): first-run redirect to `/welcome`, file launches that skip it, the Playground page (`playground.ts`). |
+| `whatsnew/` | Bundled release notes, `<version>.md`, shown once after an update (`WhatsNew.tsx` in components). |
+| `ipc/windows.ts`, `ipc/updater.ts`, `ipc/backup.ts`, `ipc/haptics.ts` | Typed wrappers for page windows, the updater (`UpdateSection.tsx` in components), backup and reset, and pen haptics. |
 
 ## Rust side
 
 - **Commands** are thin: lock `AppState.storage`, call into `mate-core`, map errors to `String`. Long operations (dialogs, archive import, file writes) run in `spawn_blocking`.
 - **`CloseGate`** (`commands/lifecycle.rs`) is a pure state machine for the close handshake: on `CloseRequested` the window is held, JS is asked to flush, an 8 s watchdog cancels, and the gate *fails open* if the frontend never acknowledges (so a dead webview can still be closed).
 - **Storage** (`crates/mate-core/src/storage/`): ordered migrations `schema.sql` (v1) and `schema_v2.sql` (tutor tables) tracked in a `schema_version` table; WAL for file-backed databases; soft delete cascades by a shared timestamp so `restore` brings back exactly what was trashed together; limits (5000 elements/page, 50 000 points/stroke) are validated before any write.
+
+## Windows, updater and haptics (Rust side)
+
+- **Page windows** (`src-tauri/src/windows.rs`, `commands/windows.rs`): `PageWindows` keeps one window per page id (labels `page-<id>`, URL `/edit/<id>?window=1`). The registry is pure over two host traits, so it is unit-tested with fakes. Each window has its own `CloseGate`; a main close waits for every page window's flush first. `notebook://changed` is emitted by each mutating notebook command, after the mutation succeeds, to every window.
+- **Settings** (`crates/mate-core/src/settings.rs`): `Settings::load` is lenient: a wrong-typed field falls back to its default and the rest of the file is kept. A fixture (`crates/mate-core/tests/fixtures/settings-defaults.json`, generated from the TypeScript defaults) keeps the Rust and TypeScript defaults equal.
+- **Backup and reset** (`mate-core` `archive::export_backup`, `wipe_local_data`; `commands/archive.rs`): the backup is a zip of each book plus `backup.json`, built under the storage lock and zipped outside it. Reset writes a recovery zip first, swaps in an in-memory database so the file can be deleted on Windows, wipes local files and restarts. A failed wipe leaves a `reset-incomplete` marker that the UI shows on the next start.
+- **Updater** (`commands/updater.rs`): `tauri-plugin-updater` against the GitHub release manifest, signature checked by the plugin. `install_update` asks every window to flush (`FlushCoordinator`, pure over a `FlushHost` trait) and aborts if one reports a failure or does not answer within 10 s. The placeholder public key is detected and reported as "not configured".
+- **Pen haptics** (`commands/haptics.rs`): `pen_haptics_pulse` only enqueues; one worker thread (bounded queue of 256) drives the Windows haptics API. Off Windows it does nothing. Pointer ids are mapped with a bounded scan and a negative cache.
+- **Prune** (`commands/lifecycle.rs`): on start, only the 10 newest recovery zips and the 10 newest recovery JSON files are kept.
 
 ## AI tutor (Rust side)
 
