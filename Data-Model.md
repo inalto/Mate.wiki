@@ -42,7 +42,19 @@ Ink colours are stored as **light-theme hex**. Dark and high-contrast themes rem
 
 ## Settings
 
-AI and tutor keys (defaults): `aiConsent` null (off), `aiProvider` `anthropic`, `aiModel` empty (the provider default), `tutorEnabled` true, `tutorMode` `live`, `tutorUnderlineErrors` true, `correctnessMode` false, `tutorShowChecking` true, `tutorDoubleTapAsk` true, `tutorHoldToAsk` true. The API key is not a setting; it lives in the OS keychain.
+AI and tutor keys (defaults): `aiConsent` null (off), `aiProvider` `anthropic` (any provider id from [[AI Providers]]), `aiModel` empty (the provider default), `aiBaseUrl` empty (the provider's default address; used only for Ollama, LM Studio and Custom), `tutorEnabled` true, `tutorMode` `live`, `tutorUnderlineErrors` true, `correctnessMode` false, `tutorShowChecking` true, `tutorDoubleTapAsk` true, `tutorHoldToAsk` true. The API key is not a setting; it lives in the OS keychain.
+
+Other keys added in 0.6.0: `wolframConsent` (default `false`; whether typed maths may be sent to Wolfram|Alpha when asked) and `language` (default `"system"`, or one of `en`, `it`, `es`, `fr`, `de`, `pt`, `ja`, `zh`; see [[Languages]]).
+
+### Keychain accounts
+
+Secrets are kept in the OS keychain (service `com.mate.notes`), never in `settings.json`. Accounts:
+
+| Account | Holds |
+|---|---|
+| a provider id (`anthropic`, `openai`, `openrouter`, `gemini`, `groq`, `mistral`, `deepseek`, `zai`, `kimi`, `xai`, `together`, `custom`) | The API key for that provider. Ollama and LM Studio use none. |
+| `nextcloud` | The Nextcloud sign-in as `server`, `user` and `app password` on three lines ([[Sharing]]) |
+| `wolframalpha` | The Wolfram\|Alpha AppID ([[Maths Engines]]) |
 
 `settings.json` in the app data directory, schema version 1, `#[serde(default)]` everywhere so partial or old files load. Highlights (defaults): theme `light`, handedness `right`, library view `recent`, sidebar `split`, default page mode `canvas`, background `ruled`, aspect `a4` portrait, pen `#000000` 4.11 u, highlighter `#FDE047` 20.06 u, eraser `stroke` 20 u, stabilisation 35, palm rejection `high`, scroll `pan`, pinch-to-zoom on, draw-with-finger off, trash retention 30 days, five toolbar presets, up to six recent colours.
 

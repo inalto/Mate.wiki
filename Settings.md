@@ -1,12 +1,13 @@
 # Settings
 
-Open **Settings** from the More menu in the top bar. The pane has a list of sections on the left, grouped as General, Appearance, Writing, Intelligence and System. The search box at the top finds settings by name, jumps to the first match and briefly highlights its row. Each row saves as you change it; sliders and colour pickers save after a short pause and when you leave them.
+Open **Settings** from the More menu in the top bar. The pane has a list of sections on the left, grouped as General, Appearance, Writing, Intelligence and System (the section names are translated; see [Languages](Languages)). The search box at the top finds settings by name, jumps to the first match and briefly highlights its row. Each row saves as you change it; sliders and colour pickers save after a short pause and when you leave them.
 
 Settings are stored in `settings.json` in the app data folder. A value of the wrong type is replaced by its default, and the rest of the file is kept.
 
 ## Sections
 
 ### General
+- **Language**: System (follows your OS), English, Italiano, Español, Français, Deutsch, Português (Brasil), 日本語 or 中文（简体）. The Spanish, French, German, Portuguese, Japanese and Chinese entries are machine translated and say so. Changes apply at once. See [Languages](Languages).
 - **Handedness** (right or left): which side the sidebar and tool strips sit on.
 - **Library view**: Recent, Shelves or A to Z.
 - **Sidebar layout**: Split (sections and pages) or Stacked.
@@ -51,7 +52,7 @@ Settings are stored in `settings.json` in the app data folder. A value of the wr
 ### Intelligence
 
 #### Tutor and recognition
-- **AI provider** (Anthropic or OpenAI), model and key, and the permission to send ink to the provider. Nothing is sent until the permission is given and a key is saved. Keys are stored in the system keychain.
+- **AI provider**: a short table of what Mate needs from an AI, then cards in three groups (Cloud services, On this computer, Custom). Each card shows what it needs, whether it can check handwriting, its cost and a **Get a key** link. Below the cards: **Model** (with **Fetch models**), **Address** (Ollama, LM Studio and Custom), **API key** (hidden for local providers), **Test connection**, and the permission to send ink to the provider. Nothing is sent until the permission is given and, for cloud services, a key is saved. Keys are stored in the system keychain. See [AI providers](AI-Providers).
 - **Tutor**: read handwritten maths and point out mistakes. Needs AI set up.
 - **When to check**: As I write, or Only when I ask.
 - **Underline mistakes**, **Tick correct work**, **Show when checking**.
@@ -61,6 +62,13 @@ See [AI tutor](AI-Tutor) for what is sent and when.
 #### Tutor interactions
 - **Double-tap ink to ask** and **Hold the pen on ink to ask**.
 
+#### Maths engines
+- **Wolfram|Alpha AppID**: **Save**, **Remove** and **Test**. The AppID is stored in the system keychain (account `wolframalpha`).
+- **Send typed maths to Wolfram|Alpha when I ask**: the permission. Off by default; nothing is sent until it is on and you choose **Ask Wolfram|Alpha**.
+- A link to get a free AppID. The offline Compute Engine needs no setup.
+
+See [Maths engines](Maths-Engines).
+
 ### System
 
 - **Keyboard shortcuts**: change, unbind or reset each shortcut, and reset all. See [Keyboard shortcuts](Shortcuts).
@@ -68,6 +76,7 @@ See [AI tutor](AI-Tutor) for what is sent and when.
 - **Backup**
   - **Download backup** asks where to save, then writes one zip with every book (`books/NN-title.mate` and a `backup.json`). The zip itself is not importable: to restore, unzip it and import each `.mate` file.
   - **Reset local data** asks for confirmation. It writes a recovery zip of your data first, deletes the library, settings and assets on this device, and restarts into the welcome flow. API keys in the system keychain are kept. If the recovery zip cannot be written, nothing is deleted.
+- **Sharing**: sign in to **Nextcloud** (server address, then approve in your browser) or sign out. The app password goes to the system keychain (account `nextcloud`). See [Sharing](Sharing).
 - **Updates**: **Check for updates on startup**, the version check and install. See [Updates](Updates).
 - **About**: the app version, and **Show welcome again**.
 
@@ -84,6 +93,7 @@ Defaults are the values in `src/model/constants.ts`; Rust reads the same values 
 | `sidebarLayout` | Sidebar layout | `split` |
 | `shortcutHintMode` | Shortcut hints | `always` |
 | `showZoomIndicator` | Show zoom level | `false` |
+| `language` | Language | `system` |
 | `defaultExportFormat` | Default export format | `pdf` |
 | `defaultPageMode` | Page mode | `canvas` (Infinite) |
 | `defaultBackground` | Background | `ruled` |
@@ -127,9 +137,11 @@ Defaults are the values in `src/model/constants.ts`; Rust reads the same values 
 | `tutorShowChecking` | Show when checking | `true` |
 | `tutorDoubleTapAsk` | Double-tap ink to ask | `true` |
 | `tutorHoldToAsk` | Hold the pen on ink to ask | `true` |
-| `aiProvider` | AI provider | `anthropic` |
+| `aiProvider` | AI provider (any id from [AI providers](AI-Providers); an unknown id falls back to Anthropic) | `anthropic` |
 | `aiModel` | AI model (empty uses the provider default) | `""` |
+| `aiBaseUrl` | AI address (Ollama, LM Studio, Custom; empty uses the provider default) | `""` |
 | `aiConsent` | AI permission (set in Tutor and recognition) | `null` (not given) |
+| `wolframConsent` | Send typed maths to Wolfram\|Alpha when I ask | `false` |
 | `trashRetentionDays` | Keep deleted items for | `30` |
 | `keybindings` | Keyboard shortcut overrides (Keyboard shortcuts) | `[]` |
 | `checkUpdatesOnStartup` | Check for updates on startup | `true` |

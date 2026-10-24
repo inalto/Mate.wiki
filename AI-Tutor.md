@@ -1,25 +1,24 @@
 # AI tutor
 
-The AI tutor is optional and off by default. It reads handwritten maths, checks each group of ink, and points out mistakes. It needs an API key from one of the supported providers, which you supply yourself.
+The AI tutor is optional and off by default. It reads handwritten maths, checks each group of ink, and points out mistakes. It needs an AI provider that you set up yourself: an API key from a cloud service, or a model running on your own computer. See [[AI Providers]] for the full list.
 
 ## Setup
 
 1. Open **Settings → Intelligence**.
 2. Choose a provider and, if you want, a model (leave blank for the default).
-3. Paste your API key and save. The key goes straight into the OS keychain.
-4. Tick the permission to send handwriting images and text to the provider. Nothing is sent before this.
+3. Paste your API key and save. The key goes straight into the OS keychain. Local providers (Ollama, LM Studio) need no key; start the program instead.
+4. Press **Test connection**, then tick the permission to send handwriting images and text to the provider. Nothing is sent before this.
 5. Open **Settings → Tutor** and check that **Tutor** is on (it is on by default, but has no effect until steps 3 and 4 are done).
 
-Mate never makes an AI call until both the permission and a saved key are in place.
+Mate never makes an AI call until the permission is on and the provider is set up (a saved key for cloud services, a running program for local ones).
+
+Checking handwriting needs a provider that reads images. A text-only provider (DeepSeek) turns checking off; ask, summaries and practice still work.
 
 ## Providers
 
-| Provider | Default model | Endpoint | Notes |
-|---|---|---|---|
-| Anthropic | `claude-opus-5-5` | `https://api.anthropic.com/v1/messages` | Image input, structured JSON output |
-| OpenAI | `gpt-5` | `https://api.openai.com/v1/chat/completions` | Image input, strict JSON schema |
+Mate supports Anthropic, OpenAI, OpenRouter, Google Gemini, Groq, Mistral, DeepSeek, Z.ai, Moonshot Kimi, xAI Grok and Together as cloud services, Ollama and LM Studio on your own computer, and any OpenAI-compatible server. The defaults, which ones can read handwriting, costs, where to get a key, and troubleshooting are on [[AI Providers]].
 
-The model field accepts any model name your key can use. Requests time out after 30 seconds and are retried twice on rate limits, server errors and network failures.
+The model field accepts any model name your key can use. Cloud requests time out after 30 seconds and are retried twice on rate limits, server errors and network failures. Local models get 120 seconds per request.
 
 ## Privacy
 
@@ -28,7 +27,10 @@ The model field accepts any model name your key can use. Requests time out after
 - **Asking about a line** sends that line's recognised text and verdict, the nearby recognised lines and your question. No image.
 - **Summaries and suggested titles** send the page's recognised text, truncated to 8 000 characters.
 - **Practice** sends the book's recognised text, truncated to 8 000 characters, to generate questions.
-- **Test key** (Settings → Intelligence) makes one small request to the provider (a few tokens) when the permission is on; without it, it only checks that a key is saved and sends nothing.
+- **Test connection** (Settings → Intelligence) makes one small request to a cloud or custom provider (a few tokens) when the permission is on; without it, it only checks that a key is saved and sends nothing. For Ollama and LM Studio it asks the program for its model list and sends no note content.
+- **Fetch models** sends your key to the provider's own service to list models, and no note content.
+- **Local providers (Ollama, LM Studio) send nothing to the internet.** Your handwriting is processed on this computer. If you set their address to another machine, it goes to that machine. A **Custom** server receives your content at the address you typed.
+- **Check locally** on the tutor card (shown for equations) runs entirely on this computer and sends nothing. See [[Maths Engines]].
 - **Search, related pages and the graph** run entirely on your machine (SQLite FTS5 and local TF-IDF). They never call a provider.
 - **Turning it off:** untick the permission to stop all AI calls (queued checks are dropped), switch **Tutor** off, or remove the key with **Remove key**.
 

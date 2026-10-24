@@ -20,6 +20,8 @@ npm run tauri dev        # Vite on :5173 + the desktop window, hot reload for th
 
 Rust changes rebuild the shell automatically. App data lives in the platform app-data directory under `com.mate.notes` (e.g. `%APPDATA%\com.mate.notes` on Windows); the path is printed on startup.
 
+Set `MATE_DATA_DIR` to a folder to run a build against a throwaway profile (an empty folder shows the welcome flow; useful for screenshots and demos). Without it the app uses the normal app-data folder.
+
 > The Tauri CLI sometimes reformats `src-tauri/Cargo.toml` on `tauri dev`. Revert that with `git checkout -- src-tauri/Cargo.toml` before committing.
 
 ## Tests and checks

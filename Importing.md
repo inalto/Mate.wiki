@@ -1,11 +1,12 @@
 # Importing
 
-Mate can import notebooks from five other note-taking apps. Mate is not affiliated with any of them. An import creates a new book, or adds pages to a book you choose, and never changes the source file.
+Mate can import notebooks from five other note-taking apps, and open its own `.mate` archives. Mate is not affiliated with any of them. An import creates a new book, or adds pages to a book you choose, and never changes the source file.
 
 ## How to import
 
 - **Import notes…** in the Library header, or **More** in the top bar, opens the import dialog.
 - Drag a supported file onto the Mate window.
+- **Mate archives** (`.mate`) are opened like the other notebook files: double-click one, drop it on the window, or choose it in the import dialog. It becomes a new book in your library. This is how a shared book arrives (see [[Sharing]]).
 - Open a supported file with Mate from the file manager (Windows and macOS file associations are set for the extensions below; on Linux they are not registered, because these formats have no MIME types, so use Open with or the import dialog).
 
 The dialog sniffs each file first and lists what it recognised, or why a file was refused. You then choose a new book (the name defaults to the first file's name) or an existing book, and start the import. Several files can go into one book. Progress is shown per file and per page placed. **Cancel import** skips the files not started yet; a file being placed stops after its current page and keeps the pages already placed.
@@ -26,6 +27,7 @@ Parsing never touches storage. Each import runs these steps:
 | Notability | `.note` | zip with a binary plist keyed archive (`Session.plist`) | Single note per file; PDFs in the note are counted, not imported |
 | OneNote | `.one`, `.onepkg` | section file, or Microsoft cabinet notebook package | Read with `onenote_parser` (MPL-2.0, unmodified) |
 | Freenotes | `.freenotes`, `.freenotesv2`, `.freebackup` | zip of protobuf documents; a backup holds several notes | Basic shapes kept; encrypted entries refused with a message |
+| Mate archive | `.mate` | zip written by Mate's own export (a whole book) | Not from another app: the format is described in [[Data Model]]. Images and PDFs are included. Every id is re-created, so importing twice makes two copies |
 | Samsung Notes | `.sdocx` | zip with `note.note`, `pageIdInfo.dat` and `<id>.page` | Best effort: layout is medium confidence and text is not imported |
 
 ### What each format brings across

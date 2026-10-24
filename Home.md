@@ -6,7 +6,15 @@ It is built with **Tauri 2** (Rust shell + core crate) and a **React 19 / TypeSc
 
 ## Status
 
-All five phases are complete. Phase 2 shipped as v0.2.0; Phase 3 adds the optional AI tutor; Phase 4 adds importers for GoodNotes, Notability, OneNote, Freenotes and Samsung Notes (see [[Importing]]); Phase 5 ships as v0.5.0 with the polish listed below:
+Version **0.6.0** is the expansion release. Phases 1 to 5 shipped the app (v0.5.0 was the polish release). Phases 6, 8 and 9 add more AI providers, sharing and maths engines. Phase 7, the multilingual interface, is in progress. Phase 10, Android and iPad, is a feasibility study only (see [[Mobile]]). New in 0.6.0:
+
+- **More AI providers.** Eleven cloud services, Ollama and LM Studio on your own computer, and any OpenAI-compatible server. See [[AI Providers]].
+- **Sharing.** Save a `.mate` copy into Dropbox, Google Drive, OneDrive, iCloud Drive or Nextcloud folders, or upload to Nextcloud and get a link. `.mate` files open with a double-click. See [[Sharing]].
+- **Maths engines.** A Compute menu (evaluate, simplify, expand, solve, numeric value) that works offline, a local second opinion on the tutor, and optional Wolfram|Alpha. See [[Maths Engines]].
+- **Languages.** English and Italian are complete; Spanish, French, German, Portuguese (Brazil), Japanese and Chinese (Simplified) are machine-translated first passes. See [[Languages]].
+- The new logo.
+
+The earlier phases delivered:
 
 - Books → sections → pages (nestable) with shelves, favourites, trash with retention
 - Pen, highlighter and fountain pen with presets, palettes and recent colours
@@ -21,7 +29,7 @@ All five phases are complete. Phase 2 shipped as v0.2.0; Phase 3 adds the option
 - Images and PDF import (annotate on top of any PDF), PDF and LaTeX export
 - Insert-space tool, align/distribute, `.mate` archives carry images and PDFs
 
-- Optional AI tutor, off by default: handwritten maths checked by Anthropic or OpenAI with your own key, hints and explanations, ask about a line, search, summaries, related pages, a graph and practice questions
+- Optional AI tutor, off by default: handwritten maths checked by the AI provider of your choice with your own key (or by a local model), hints and explanations, ask about a line, search, summaries, related pages, a graph and practice questions
 - Settings pane with search and every option (see [[Settings]]), rebindable keyboard shortcuts and a `?` help overlay (see [[Shortcuts]]), Ctrl+K for search and quick actions
 - Pages open in their own window (Ctrl+Shift+N), with safe close across windows
 - Welcome flow with a Playground page, and a What's new notice after updates
@@ -29,13 +37,18 @@ All five phases are complete. Phase 2 shipped as v0.2.0; Phase 3 adds the option
 - Windows pen haptics (a setting; not yet verified on haptic pen hardware)
 - Backup of every book in one zip, and a reset that writes a recovery zip first
 
-Next: maintenance and real-device verification. See [[Roadmap]].
+Next: more sharing routes, SymPy, a mobile build and native-speaker review of the translations. See [[Roadmap]].
 
 Source: https://github.com/inalto/Mate
 
 ## Pages
 
-- [[AI Tutor]] — setup, providers, privacy, the Tutor settings, how checking works
+- [[AI Tutor]] — setup, privacy, the Tutor settings, how checking works
+- [[AI Providers]] — what Mate needs from an AI, every provider, local models, custom endpoints
+- [[Sharing]] — share a book through a synced folder or Nextcloud, open `.mate` files
+- [[Maths Engines]] — the Compute menu, Check locally, Wolfram|Alpha
+- [[Languages]] — change the language, review status, contribute a translation
+- [[Mobile]] — feasibility study for Android tablets and iPads
 - [[Settings]] — every settings section and key, with defaults
 - [[Shortcuts]] — default shortcuts and the rules for rebinding them
 - [[Architecture]] — crates, processes, IPC, rendering layers

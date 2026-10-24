@@ -24,7 +24,7 @@
 
 ## Principles
 
-- **Local-first.** Every write goes to SQLite on this machine first. The network paths are the optional AI tutor (Phase 3), which makes no call until the user gives consent and saves a key, and the update check against GitHub Releases, which can be turned off in Settings. The schema keeps `created_at`, `updated_at`, `deleted_at`, `version` and `last_write_id` on every row so a sync layer can be added later without a migration.
+- **Local-first.** Every write goes to SQLite on this machine first. The network paths are all optional: the AI tutor (Phase 3 and 6), which makes no call until the user gives consent and sets up a provider; sharing to Nextcloud (Phase 8), which uploads only when asked; Wolfram|Alpha (Phase 9), which is asked only on demand; and the update check against GitHub Releases, which can be turned off in Settings. The schema keeps `created_at`, `updated_at`, `deleted_at`, `version` and `last_write_id` on every row so a sync layer can be added later without a migration.
 - **The frontend never touches disk.** All persistence goes through `src/ipc/*.ts` wrappers over Tauri commands. SQLite, settings, thumbnails, exports and recovery files are written by Rust.
 - **Core is testable without a window.** `mate-core` has no Tauri dependency; its storage, model, settings and archive code is unit-tested with `cargo test`.
 - **Pen first.** The canvas uses pointer capture, coalesced and predicted events, a static snapshot bitmap plus a live interaction layer, so a stroke is drawn on the frame it arrives.
@@ -48,6 +48,9 @@
 | `keys/` | Shortcuts: `actions.ts` (the action set, labels, groups and default keys), `keybindings.ts` (combo parsing, overrides, collisions, reserved keys), `shortcuts.ts` and `editorCommands.ts` (dispatch, guarded by the modal depth), `useKeyMap.ts` (the live map for hints and the palette), `KeybindingsSection.tsx` and `ShortcutHelp.tsx`. `windowBridge.ts` opens a page in its own window. |
 | `onboarding/` | Launch checks (`LaunchChecks.tsx`, `launch.ts`): first-run redirect to `/welcome`, file launches that skip it, the Playground page (`playground.ts`). |
 | `whatsnew/` | Bundled release notes, `<version>.md`, shown once after an update (`WhatsNew.tsx` in components). |
+| `components/ai/` | The AI setup UI shared by Settings and the welcome flow: `AiSetup` (loads the catalog and status), `NeedsExplainer` (what Mate needs from an AI), `ProviderPicker` (cards in three groups), `ConnectionFields` (model, address, key, test, permission). The provider list comes from Rust over IPC; the UI keeps no copy. |
+| `math/` | `cas.ts` (pure, offline: Compute operations, `localCheck`, plain-text converter, on its own Compute Engine instance), `computeResult.ts` (inserting a result box as one undo step), `useWolframItem.ts` (the Ask Wolfram\|Alpha menu item). `components/ComputeMenu.tsx` is the menu in the selection bar. |
+| `i18n/`, `locales/` | `i18n/index.ts` starts i18next (English built in, other languages loaded on demand), `i18n/language.ts` holds the language list and resolves `system` to a language and applies it (also to MathLive). `locales/<code>/translation.json` are the catalogues. Components call `t()`. See [[Languages]]. |
 | `ipc/windows.ts`, `ipc/updater.ts`, `ipc/backup.ts`, `ipc/haptics.ts` | Typed wrappers for page windows, the updater (`UpdateSection.tsx` in components), backup and reset, and pen haptics. |
 
 ## Rust side
@@ -67,10 +70,22 @@
 
 ## AI tutor (Rust side)
 
-- `crates/mate-core/src/ai/`: `provider.rs` (the `Provider` trait, `AiError`), `anthropic.rs` and `openai.rs` (HTTP, 30 s timeout, retries on 429/5xx/network), `mock.rs` (tests never reach the network), `verdict.rs` (strict JSON verdict, mapped to the `code` shown on markers), `prompts.rs` (system and user text), `practice.rs`, `keystore.rs` (keys in the OS keychain via `keyring`, service `com.mate.notes`).
-- `src-tauri/src/commands/`: `ai.rs` (status is `{configured, provider, model}` only; keys never cross into the frontend), `recognize.rs` (a cached provider per key and model, a per-page concurrency gate, `run_gated`, consent checked again when a queued request runs), `ask.rs`, `practice.rs`, `semantics.rs`.
+- `crates/mate-core/src/ai/`: `catalog.rs` (the static table of providers: id, label, wire format, address, paths, default model, key needs, vision, structured-output mode, token parameter, headers, key URL, cost and privacy lines; `list_ai_providers` serves it to the UI), `provider.rs` (the `Provider` trait, `AiError`), `anthropic.rs` and `openai.rs` (HTTP, 30 s timeout, 120 s for local providers, retries on 429/5xx/network; `openai.rs` serves every OpenAI-compatible service through per-provider `Quirks` and also lists models), `mock.rs` (tests never reach the network), `verdict.rs` (strict JSON verdict, mapped to the `code` shown on markers), `prompts.rs` (system and user text), `practice.rs`, `keystore.rs` (keys in the OS keychain via `keyring`, service `com.mate.notes`).
+- `src-tauri/src/commands/`: `ai.rs` (status has no key field; keys never cross into the frontend), `recognize.rs` (a cached provider per key and model, a per-page concurrency gate, `run_gated`, consent checked again when a queued request runs), `ask.rs`, `practice.rs`, `semantics.rs`. `ai.rs` also lists the catalog, fetches models and tests a connection; its status is `{configured, provider, model, consent, needsKey, vision, baseUrl}`, still without any key.
 - `crates/mate-core/src/semantics/`: `tfidf.rs` and `related.rs` (local similarity and page graph, edges at score 0.2 and above), `summary.rs` (text-only summaries and titles, input capped at 8 000 characters).
 - `crates/mate-core/src/storage/`: `recognition.rs` (verdicts keyed by page and group, element membership, invalidation on edit), `search.rs` (FTS5 with BM25), `semantics.rs` (cached summaries, keyed by content hash).
+
+## Sharing (Rust side)
+
+- `crates/mate-core/src/share/folders.rs`: finds the folders Dropbox, Google Drive, OneDrive, iCloud Drive and the Nextcloud client sync. Pure over an injected `Env` (variables, home, file reads, directory lists, volumes), so every rule is unit-tested with fakes.
+- `crates/mate-core/src/share/nextcloud.rs`: Login Flow v2, WebDAV `MKCOL` and `PUT`, OCS public link, revoke. Blocking `reqwest`, tested against a mock server. `share/mod.rs` has the safe file name and numbered name rules.
+- `src-tauri/src/commands/share.rs`: `detect_sync_folders`, `save_archive_to`, `pick_folder`, `nextcloud_login_start`, `nextcloud_login_poll`, `nextcloud_status`, `nextcloud_logout`, `nextcloud_share`. The app password lives in the keychain (account `nextcloud`) and never crosses IPC. See [[Sharing]].
+- `commands/open_files.rs` routes opened `.mate` files to the import dialog, like the other notebook formats.
+
+## Maths engines (Rust side)
+
+- `crates/mate-core/src/math/wolfram.rs`: the Short Answers request. The AppID is kept out of logs and error messages.
+- `src-tauri/src/commands/math.rs`: `set_wolfram_appid`, `clear_wolfram_appid`, `wolfram_status`, `test_wolfram_appid`, `wolfram_short_answer`. The AppID is in the keychain (account `wolframalpha`). The answer command refuses unless `wolframConsent` is on. The offline engine is entirely in the frontend (`math/cas.ts`). See [[Maths Engines]].
 
 ## Import (Rust side)
 
