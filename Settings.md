@@ -21,6 +21,9 @@ Settings are stored in `settings.json` in the app data folder. A value of the wr
 - **Theme**: Light, Dark, Sepia or High contrast.
 - **Invert images in dark mode**: black-and-white images are inverted on dark themes.
 
+#### Toolbar
+- **Toolbar position**: Top, Bottom, Left or Right (`toolbarDock`). The same choice is in the **Move toolbar** menu at the end of the toolbar. On mobile only Top and Bottom take effect; a saved Left or Right shows as Top.
+
 #### Paper and layout
 - **Page mode**: Infinite (canvas) or Paper.
 - **Background**: Blank, Ruled, Ruled (no margin), Grid, Uniform grid or Dot grid.
@@ -36,7 +39,8 @@ Settings are stored in `settings.json` in the app data folder. A value of the wr
 - **Stroke stabilisation** (0 to 100): smooths wobble; higher values lag the pen slightly.
 - **Fountain pen nib flatness** (0 to 100).
 - **Pen haptics (Windows)**: a buzz while you ink and a click when a shape snaps, on pens that support it. Only shown on Windows. Not yet verified on haptic pen hardware.
-- **Ink to shape**: hold the pen still at the end of a stroke to turn it into a shape. **Snap when lifting the pen** snaps it on release instead. **Hold time** is 300 to 2000 ms.
+- **Offer line ends after snapping**: when a stroke becomes a line or arrow, open the Line ends panel next to its end point (`lineCapsPopover`, on by default). The panel is also available from the selection bar.
+- **Ink to shape**: hold the pen still at the end of a stroke to turn it into a shape. **Snap when lifting the pen** snaps it on release instead. **Hold time** is 300 to 2000 ms. A finger gets 8 px of wobble while it holds, the pen 2 px.
 - **Scribble to erase** and **Scribble sensitivity** (Less, Standard, More).
 - Defaults for new **text** (colour, size), **shapes** (type, stroke colour, fill colour, width, fill opacity) and the **eraser** (whole stroke or partial, width, erase shapes, erase images).
 
@@ -45,9 +49,12 @@ Settings are stored in `settings.json` in the app data folder. A value of the wr
 
 #### Gestures and touch
 - **Palm rejection**: Off, Standard or High.
-- **Draw with finger**: off means fingers pan and zoom and the pen draws.
+- **Finger action**: Automatic (a finger draws; fingers pan while you use a pen), Draw or Pan. Two fingers always pan and zoom. On tablets the toolbar has a finger button that cycles the three values.
 - **Pinch to zoom**.
 - **Mouse wheel**: pans the page or zooms.
+
+#### Graphs
+Saved graph presets, grouped by graph kind, with Rename and Delete. Presets are created from the graph editor's Presets row (name, Save, optionally including the expressions); the default checkbox there marks the preset new graphs of that kind start from. The setting is stored as `graphPresets`.
 
 ### Intelligence
 
@@ -62,6 +69,13 @@ See [AI tutor](AI-Tutor) for what is sent and when.
 #### Tutor interactions
 - **Double-tap ink to ask** and **Hold the pen on ink to ask**.
 
+#### Dictation
+- **Speech service**: OpenAI, Groq, Mistral, Local server or Custom. Cards show the default model and a **Get a key** link; **Model** is empty for the default; **Address** applies to Local server and Custom.
+- **API key** (optional for Local server and Custom): **Save** and **Remove**. Stored in the system keychain under `speech:<provider id>`.
+- **Send recordings to the speech service**: the permission. Nothing is recorded or sent for transcription until it is on and a service is set up. **Test** checks the setup.
+
+See [Dictation](Dictation).
+
 #### Maths engines
 - **Wolfram|Alpha AppID**: **Save**, **Remove** and **Test**. The AppID is stored in the system keychain (account `wolframalpha`).
 - **Send typed maths to Wolfram|Alpha when I ask**: the permission. Off by default; nothing is sent until it is on and you choose **Ask Wolfram|Alpha**.
@@ -74,7 +88,7 @@ See [Maths engines](Maths-Engines).
 - **Keyboard shortcuts**: change, unbind or reset each shortcut, and reset all. See [Keyboard shortcuts](Shortcuts).
 - **Trash**: keep deleted items for 7, 14, 30, 60 or 90 days, or forever.
 - **Backup**
-  - **Download backup** asks where to save, then writes one zip with every book (`books/NN-title.mate` and a `backup.json`). The zip itself is not importable: to restore, unzip it and import each `.mate` file.
+  - **Download backup** asks where to save, then writes one zip with every book (`books/NN-title.mate` and a `backup.json`). The zip itself is not importable: to restore, unzip it and import each `.mate` file. Books whose archive would exceed 512 MiB (large videos) are left out and listed under the button. The backup is streamed to disk one book at a time.
   - **Reset local data** asks for confirmation. It writes a recovery zip of your data first, deletes the library, settings and assets on this device, and restarts into the welcome flow. API keys in the system keychain are kept. If the recovery zip cannot be written, nothing is deleted.
 - **Sharing**: sign in to **Nextcloud** (server address, then approve in your browser) or sign out. The app password goes to the system keychain (account `nextcloud`). See [Sharing](Sharing).
 - **Updates**: **Check for updates on startup**, the version check and install. See [Updates](Updates).
@@ -101,6 +115,7 @@ Defaults are the values in `src/model/constants.ts`; Rust reads the same values 
 | `defaultPageOrientation` | Orientation | `portrait` |
 | `alignTextToLines` | Align text to lines | `true` |
 | `snapToGrid` | Snap to grid | `false` |
+| `toolbarDock` | Toolbar position | `top` |
 | `defaultPenColor` | Pen colour | `#000000` |
 | `defaultPenWidth` | Pen width | `4.11` |
 | `defaultHighlighterColor` | Highlighter colour | `#FDE047` |
@@ -109,8 +124,10 @@ Defaults are the values in `src/model/constants.ts`; Rust reads the same values 
 | `fountainPenNibFlatness` | Fountain pen nib flatness | `35` |
 | `penHaptics` | Pen haptics (Windows) | `true` |
 | `inkToShape` | Ink to shape | `true` |
+| `lineCapsPopover` | Offer line ends after snapping | `true` |
 | `inkToShapeSnapsOnRelease` | Snap when lifting the pen | `false` |
 | `inkToShapeDwellMs` | Hold time | `750` |
+| `graphPresets` | Graph presets | `[]` (empty) |
 | `scribbleToErase` | Scribble to erase | `true` |
 | `scribbleEraseSensitivity` | Scribble sensitivity | `standard` |
 | `defaultTextColor` | Text colour | `#000000` |
@@ -127,7 +144,7 @@ Defaults are the values in `src/model/constants.ts`; Rust reads the same values 
 | `penBarrelButtonAction` | Barrel button | `eraser` |
 | `penEraserButtonAction` | Eraser end | `eraser` |
 | `palmRejection` | Palm rejection | `high` |
-| `drawWithFinger` | Draw with finger | `false` |
+| `fingerAction` | Finger action | `auto` |
 | `pinchToZoom` | Pinch to zoom | `true` |
 | `scrollBehavior` | Mouse wheel | `pan` |
 | `tutorEnabled` | Tutor | `true` (takes effect once AI is set up) |
@@ -141,6 +158,10 @@ Defaults are the values in `src/model/constants.ts`; Rust reads the same values 
 | `aiModel` | AI model (empty uses the provider default) | `""` |
 | `aiBaseUrl` | AI address (Ollama, LM Studio, Custom; empty uses the provider default) | `""` |
 | `aiConsent` | AI permission (set in Tutor and recognition) | `null` (not given) |
+| `speechProvider` | Speech service (an unknown id falls back to OpenAI) | `openai` |
+| `speechModel` | Speech model (empty uses the service default) | `""` |
+| `speechBaseUrl` | Speech address (Local server, Custom; empty uses the default) | `""` |
+| `speechConsent` | Send recordings to the speech service | `null` (not answered) |
 | `wolframConsent` | Send typed maths to Wolfram\|Alpha when I ask | `false` |
 | `trashRetentionDays` | Keep deleted items for | `30` |
 | `keybindings` | Keyboard shortcut overrides (Keyboard shortcuts) | `[]` |

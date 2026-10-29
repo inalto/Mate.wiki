@@ -36,6 +36,36 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 Conventions: tests sit next to the code in `__tests__/` folders (TS) or `tests/`/`#[cfg(test)]` (Rust); geometry and store logic are tested without the DOM; IPC is mocked with `vi.mock("../ipc/…")`.
 
+## Android
+
+Mate builds for Android tablets from Windows, macOS or Linux.
+
+1. Install **JDK 17** (for example Eclipse Temurin) and set `JAVA_HOME` to it.
+2. Install the Android **SDK command-line tools** (with Android Studio or the standalone zip) and set `ANDROID_HOME` (Windows: usually `%LOCALAPPDATA%\Android\Sdk`). Then install the packages (the app compiles against 37, plugin libraries against 36):
+
+   ```bash
+   sdkmanager "platform-tools" "platforms;android-35" "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.1" "ndk;27.2.12479018"
+   ```
+
+3. Set `NDK_HOME` to `$ANDROID_HOME/ndk/27.2.12479018` and put `$ANDROID_HOME/platform-tools` (for `adb`) on `PATH`.
+4. Add the Rust targets:
+
+   ```bash
+   rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+   ```
+
+5. Build or run:
+
+   ```bash
+   npm run tauri android build -- --apk --target aarch64          # release APK for arm64 tablets
+   npm run tauri android build -- --apk --debug --target x86_64   # debug APK for the emulator
+   npm run tauri android dev                                      # run on an emulator or a connected tablet
+   ```
+
+   APKs land under `src-tauri/gen/android/app/build/outputs/apk/`. Install one with `adb install -r <apk>`; the debug build's package is `com.mate.notes.debug`.
+
+The Gradle project is committed in `src-tauri/gen/android`. The release APK is signed only when `src-tauri/gen/android/key.properties` exists (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; gitignored); otherwise it is unsigned. Check the signature with `$ANDROID_HOME/build-tools/35.0.1/apksigner verify --print-certs <apk>`. The Tauri CLI may add `features = []` to `tauri-build` in `src-tauri/Cargo.toml`; revert it before committing. The CI signing secrets are described in the README ("Android signing").
+
 ## Release build
 
 ```bash
@@ -46,7 +76,7 @@ Produces installers under `target/release/bundle/` (the Cargo workspace puts `ta
 
 ## CI
 
-`.github/workflows/build.yml` runs on every push and pull request on a Windows / macOS / Ubuntu 22.04 matrix: Rust tests and clippy, `npm ci`, typecheck, vitest, frontend build, then `npm run tauri build`, uploading the bundles as workflow artifacts.
+`.github/workflows/build.yml` runs on every push and pull request on a Windows / macOS / Ubuntu 22.04 matrix: Rust tests and clippy, `npm ci`, typecheck, vitest, frontend build, then `npm run tauri build`, uploading the bundles as workflow artifacts. `.github/workflows/release.yml` runs on a tag: the desktop installers, plus an `android` job that builds the signed APK and uploads it to the same draft release (its build steps are skipped when the `ANDROID_KEYSTORE_BASE64` secret is not set).
 
 ## Troubleshooting
 

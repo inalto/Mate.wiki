@@ -5,7 +5,7 @@ All types live in `crates/mate-core/src/model.rs` (Rust, serde camelCase) and ar
 ## Hierarchy
 
 ```
-Bookshelf (optional grouping, "shelf")
+Bookshelf ("folder", optional grouping; folders nest through parentId)
 └── Unit ("book" / notebook)
     └── Section ("chapter")
         └── Page (nestable via parentId / depth)
@@ -16,7 +16,7 @@ Every entity carries `createdAt`, `updatedAt`, `deletedAt?` (soft delete) and `v
 
 | Entity | Notable fields |
 |---|---|
-| Bookshelf | `title`, `icon?`, `color?`, `order`, `isExpanded` |
+| Bookshelf | `title`, `icon?`, `color?`, `parentId?`, `order`, `isExpanded` |
 | Unit | `title`, `icon?`, `color?`, `isFavourite`, `bookshelfId?`, `isExpanded`, `orderIndex` |
 | Section | `unitId`, `title`, `color`, `icon?`, `orderIndex`, `isExpanded` |
 | Page | `sectionId`, `parentId?`, `title`, `depth`, `mode` (`canvas` \| `page`), `backgroundConfig`, `pageWidth?`, `pageHeight?`, `thumbnailVersion`, `icon?`, `isFavourite`, `orderIndex` |
@@ -29,6 +29,21 @@ Every entity carries `createdAt`, `updatedAt`, `deletedAt?` (soft delete) and `v
 ### Element `content` meta
 
 Type-specific data and optional meta live in the `content` JSON: `zIndex`, `rotation`, `groupId`, `penSharpness`, `inkOpacity`, and (future phases) `equationLatex`, `pdfSourceKey`/`pdfPageIndex`, text/table/graph payloads.
+
+**Line ends.** A shape of type `line` or `arrow` may carry `content.caps = { start, end }`, each one of `none`, `arrow`, `dot`, `bar`. Without `caps`, a `line` has no ends and an `arrow` reads as `start: none, end: arrow` (the legacy arrow is an end arrow), so old files render unchanged and there is no migration. The shape type stays what it was. Dots have radius `max(3, 1.5 × width)`, bars a length of `max(10, 3 × width)`; all of it is part of the outline from `shapeOutline`, so hit-testing, bounds, export and thumbnails agree.
+
+**Media.** Element type `media` (TS `ElementType` and Rust `model::ElementType` match). `imageUrl` holds the asset id, as images do, so asset garbage collection keeps the file; `points[0]` is the top-left anchor and `width` and `height` are the box (as images do); `content` is `{ kind: "audio" | "video", title? }`. Default boxes: audio 320 × 56, video 480 × 270.
+
+**Assets.** Kinds are sniffed from the file content (the `infer` crate; SVG by its `<svg` text), stored under the asset folder by hash, and size-capped per kind:
+
+| Kind | Types | Cap |
+|---|---|---|
+| Image | png, jpg, webp, gif, svg | 25 MiB |
+| PDF | pdf | 50 MiB |
+| Audio | mp3 (`audio/mpeg`), m4a (`audio/mp4`), wav, ogg | 256 MiB |
+| Video | mp4, webm | 256 MiB |
+
+The asset protocol scope covers the asset folder, and the content security policy has `media-src 'self' asset: http://asset.localhost blob:` so players can load it. See [[Media]].
 
 ### Colours
 
@@ -44,6 +59,8 @@ Ink colours are stored as **light-theme hex**. Dark and high-contrast themes rem
 
 AI and tutor keys (defaults): `aiConsent` null (off), `aiProvider` `anthropic` (any provider id from [[AI Providers]]), `aiModel` empty (the provider default), `aiBaseUrl` empty (the provider's default address; used only for Ollama, LM Studio and Custom), `tutorEnabled` true, `tutorMode` `live`, `tutorUnderlineErrors` true, `correctnessMode` false, `tutorShowChecking` true, `tutorDoubleTapAsk` true, `tutorHoldToAsk` true. The API key is not a setting; it lives in the OS keychain.
 
+Keys added in 1.0.0: `lineCapsPopover` (`true`), `toolbarDock` (`top`, `bottom`, `left` or `right`; default `top`), `speechProvider` (`openai`), `speechModel` (empty), `speechBaseUrl` (empty) and `speechConsent` (null until answered). See [[Settings]] and [[Dictation]].
+
 Other keys added in 0.6.0: `wolframConsent` (default `false`; whether typed maths may be sent to Wolfram|Alpha when asked) and `language` (default `"system"`, or one of `en`, `it`, `es`, `fr`, `de`, `pt`, `ja`, `zh`; see [[Languages]]).
 
 ### Keychain accounts
@@ -53,10 +70,11 @@ Secrets are kept in the OS keychain (service `com.mate.notes`), never in `settin
 | Account | Holds |
 |---|---|
 | a provider id (`anthropic`, `openai`, `openrouter`, `gemini`, `groq`, `mistral`, `deepseek`, `zai`, `kimi`, `xai`, `together`, `custom`) | The API key for that provider. Ollama and LM Studio use none. |
+| `speech:<provider id>` (`speech:openai`, `speech:groq`, `speech:mistral`, `speech:local`, `speech:custom`) | The API key of a speech service ([[Dictation]]). Local and custom keys are optional. |
 | `nextcloud` | The Nextcloud sign-in as `server`, `user` and `app password` on three lines ([[Sharing]]) |
 | `wolframalpha` | The Wolfram\|Alpha AppID ([[Maths Engines]]) |
 
-`settings.json` in the app data directory, schema version 1, `#[serde(default)]` everywhere so partial or old files load. Highlights (defaults): theme `light`, handedness `right`, library view `recent`, sidebar `split`, default page mode `canvas`, background `ruled`, aspect `a4` portrait, pen `#000000` 4.11 u, highlighter `#FDE047` 20.06 u, eraser `stroke` 20 u, stabilisation 35, palm rejection `high`, scroll `pan`, pinch-to-zoom on, draw-with-finger off, trash retention 30 days, five toolbar presets, up to six recent colours.
+`settings.json` in the app data directory, schema version 1, `#[serde(default)]` everywhere so partial or old files load. Highlights (defaults): theme `light`, handedness `right`, library view `recent`, sidebar `split`, default page mode `canvas`, background `ruled`, aspect `a4` portrait, pen `#000000` 4.11 u, highlighter `#FDE047` 20.06 u, eraser `stroke` 20 u, stabilisation 35, palm rejection `high`, scroll `pan`, pinch-to-zoom on, finger action `auto` (Automatic / Draw / Pan), trash retention 30 days, five toolbar presets, up to six recent colours.
 
 ## Storage
 
@@ -67,10 +85,14 @@ Secrets are kept in the OS keychain (service `com.mate.notes`), never in `settin
   - `recognition_fts` — FTS5 table (`page_id`, `stroke_group_id`, `content`; unicode61, diacritics removed). A delete trigger removes the row when its verdict goes.
   - `learning_events` — `id`, `page_id`, `stroke_group_id`, `kind` (for example `hint_shown`, `why_shown`, `next_shown`, `override`, `ask`), `payload` JSON, `created_at`. Stays on this machine; the ask text is stored, the answer is not.
   - `page_semantics` — `page_id` (primary key), `summary`, `suggested_title`, `topics` JSON, `content_hash`, `updated_at`.
-- Soft delete: `soft_delete(kind, id)` stamps the row and its descendants with one timestamp; `restore` clears exactly that stamp; `list_trash` shows top-most items; `purge_older_than(days)` hard-deletes. Deleting a shelf **detaches** its books (they become unshelved) rather than deleting them.
+- Soft delete: `soft_delete(kind, id)` stamps the row and its descendants with one timestamp; `restore` clears exactly that stamp; `list_trash` shows top-most items; `purge_older_than(days)` hard-deletes. Deleting a folder trashes the folder and its subfolders but **detaches** their books (they become unfiled) rather than deleting them. Trash shows only the top-most trashed folder. Restoring a folder whose parent is still in the trash puts it at the root.
+
+### Folders
+
+Since schema v4 a `Bookshelf` row has `parent_id` (null for a top-level folder) with an index. The UI calls these folders; the type keeps the name Bookshelf. A folder can have any depth of subfolders. `upsert_bookshelf` and `move_bookshelf` check in one transaction that the new parent exists, is not deleted, and is neither the folder itself nor one of its descendants; otherwise they fail with `FolderCycle` (shown as "Cannot move a folder into itself"). The v3 to v4 migration keeps existing shelves as top-level folders.
 - Limits: 5000 elements per page, 50 000 points per stroke — checked before any write, and enforced again in the frontend store so paste/undo can't exceed them.
 - `<app_data_dir>/thumbnails/<pageId>.webp`, `recovery/mate-recovery-<ts>.json`.
 
 ## `.mate` archive
 
-A zip: `manifest.json` (`format: "mate-archive"`, `schemaVersion: 1`, `exportedAt`, `app: "Mate"`), `unit.json` (`{unit, sections, pages}`), `pages/<pageId>.json` (elements). Import re-mints every id, remaps `parentId`/`pageId`, resets versions, places the book unshelved at the end and skips elements over the limits (reported). Archives written by a newer schema are rejected. Caps: 512 MiB archive, 64 MiB per entry (uncompressed).
+A zip: `manifest.json` (`format: "mate-archive"`, `schemaVersion: 1`, `exportedAt`, `app: "Mate"`), `unit.json` (`{unit, sections, pages}`), `pages/<pageId>.json` (elements). Import re-mints every id, remaps `parentId`/`pageId`, resets versions, places the book unshelved at the end and skips elements over the limits (reported). Archives written by a newer schema are rejected. Caps: 512 MiB per book archive, 256 MiB per asset entry (the media limit; images stay at 25 MiB and PDFs at 50 MiB), 64 MiB per JSON entry (`manifest.json`, `unit.json`, `pages/*.json`). Audio and video assets referenced by `imageUrl` travel in the archive like images; on import a `media` element accepts only media assets, other elements only images, and `pdfSourceKey` only PDFs. A book whose archive would exceed 512 MiB cannot be exported: **Download backup** leaves it out and names it in `backup.json` and in Settings, and **Reset local data** refuses to run until that book is exported another way or deleted.

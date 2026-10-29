@@ -51,6 +51,9 @@
 | `components/ai/` | The AI setup UI shared by Settings and the welcome flow: `AiSetup` (loads the catalog and status), `NeedsExplainer` (what Mate needs from an AI), `ProviderPicker` (cards in three groups), `ConnectionFields` (model, address, key, test, permission). The provider list comes from Rust over IPC; the UI keeps no copy. |
 | `math/` | `cas.ts` (pure, offline: Compute operations, `localCheck`, plain-text converter, on its own Compute Engine instance), `computeResult.ts` (inserting a result box as one undo step), `useWolframItem.ts` (the Ask Wolfram\|Alpha menu item). `components/ComputeMenu.tsx` is the menu in the selection bar. |
 | `i18n/`, `locales/` | `i18n/index.ts` starts i18next (English built in, other languages loaded on demand), `i18n/language.ts` holds the language list and resolves `system` to a language and applies it (also to MathLive). `locales/<code>/translation.json` are the catalogues. Components call `t()`. See [[Languages]]. |
+| `media/` | `insert.ts` (extensions, file dialog, drop and paste, size check), `MediaLayer.tsx` (an always-mounted overlay per pane with one `<audio controls>` or `<video controls>` per `media` element, placed from the camera; pointer events pass to the canvas unless the cursor tool is active, and a 10 px top strip selects the player), `element.ts`, `url.ts` (asset id to protocol URL). `renderers/media.ts` draws the placeholder for canvas, SVG, PDF and thumbnails. See [[Media]]. |
+| `speech/` | `recorder.ts` (`MediaRecorder` wrapper: mime choice, 5-minute cap), `dictate.ts` (consent check, record, transcribe through `ipc/speech.ts`, insert a text box or append to the focused one). `components/DictateButton.tsx` is the toolbar button and `components/speech/SpeechSetup.tsx` the settings UI. See [[Dictation]]. |
+| `components/Toolbar.tsx`, `DockPopover.tsx` | The toolbar is a dock bar: `data-dock` follows `toolbarDock` (top, bottom, left, right; mobile allows top and bottom only), the editor lays the bar and the canvas pane out as flex siblings so ink is never covered, and the bar scrolls along its axis. `DockPopover` renders toolbar popovers (paper picker, presets, eraser, shapes) in a portal on `<body>` so the scrolling bar cannot clip them, and places them away from the docked edge inside the window. |
 | `ipc/windows.ts`, `ipc/updater.ts`, `ipc/backup.ts`, `ipc/haptics.ts` | Typed wrappers for page windows, the updater (`UpdateSection.tsx` in components), backup and reset, and pen haptics. |
 
 ## Rust side
@@ -74,6 +77,12 @@
 - `src-tauri/src/commands/`: `ai.rs` (status has no key field; keys never cross into the frontend), `recognize.rs` (a cached provider per key and model, a per-page concurrency gate, `run_gated`, consent checked again when a queued request runs), `ask.rs`, `practice.rs`, `semantics.rs`. `ai.rs` also lists the catalog, fetches models and tests a connection; its status is `{configured, provider, model, consent, needsKey, vision, baseUrl}`, still without any key.
 - `crates/mate-core/src/semantics/`: `tfidf.rs` and `related.rs` (local similarity and page graph, edges at score 0.2 and above), `summary.rs` (text-only summaries and titles, input capped at 8 000 characters).
 - `crates/mate-core/src/storage/`: `recognition.rs` (verdicts keyed by page and group, element membership, invalidation on edit), `search.rs` (FTS5 with BM25), `semantics.rs` (cached summaries, keyed by content hash).
+
+## Dictation (Rust side)
+
+- `crates/mate-core/src/ai/speech.rs`: the speech catalog (`openai`, `groq`, `mistral`, `local`, `custom`: default model, default address, key needs, key URL, whether the address is editable), the address rule shared with the tutor (`https://`, or `http://` on a local host), and `transcribe`, which posts a multipart form (`file`, `model`, optional `language`) to `{address}/audio/transcriptions` with reqwest and reads `{ "text": ... }`. Tests never reach the network.
+- `src-tauri/src/commands/speech.rs`: `list_speech_providers`, `get_speech_status`, `set_speech_key`, `clear_speech_key` and `transcribe_audio`. Keys are in the keychain (account `speech:<id>`) and never come back over IPC. `transcribe_audio` receives the recording as the raw request body with `x-speech-mime` and `x-speech-language` headers, checks consent and set-up again, refuses more than 25 MiB and runs in `spawn_blocking`.
+- `src-tauri/Info.plist` has the microphone usage string; the Android manifest has `RECORD_AUDIO`.
 
 ## Sharing (Rust side)
 

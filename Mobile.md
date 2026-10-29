@@ -1,6 +1,33 @@
 # Mobile
 
-A feasibility study for running Mate on Android tablets and iPads. Nothing here is built yet. Items marked *(to be verified)* come from general knowledge, not from the research behind this page.
+## Status (v0.9.0)
+
+**Android tablets: built in v0.7.0.** Mate installs on Android 7.0 (API 24) and later as a signed APK for 64-bit ARM, attached to each GitHub release (sideload it; there is no store listing yet). It has been tested on Android 16 (API 36, emulator) only: older versions are untested, and the Android System WebView must be reasonably current.
+
+Since v0.8.0 a finger draws by default (Finger action: Automatic, Draw or Pan, with a toolbar toggle), hold-to-shape works with a finger, there are six more paper templates behind the Paper button, and the launcher icon is the Mate logo. Real pen hardware is still untested.
+
+What works:
+
+- The whole app in one webview: library, the ink canvas, typed maths, graphs, PDFs (pdf.js legacy build for older WebViews), the AI tutor and the maths engines.
+- Pages open in place instead of in separate windows; the chrome is laid out for a tablet; pending strokes are saved when the app goes to the background.
+- Open and Import through the system file picker; `content://` files are copied into the app's `incoming/` folder before use.
+- Exports (PNG, SVG, PDF, LaTeX, `.mate`) go out through the Android share sheet.
+- A `platform_info` command tells the frontend it is on mobile (`src/platform.ts`), which hides desktop-only items such as the updater and page windows.
+
+Known limitations:
+
+- Files picked or opened on Android are titled by the provider's document id; there is no display-name lookup yet.
+- The Files app does not offer Mate for `.mate` files (Android reports them as `application/octet-stream`), and "Share to Mate" from other apps is not handled.
+- API keys are stored in `keys.json` in the app-private data folder, not in the Android Keystore.
+- No in-app updater: updates come from the next APK (or a store later).
+- Tested on the API 36 (Android 16) tablet emulator only, not on real tablets with a pen or on older Android versions.
+- Opening a file that is too large (over 200 MiB) or unreadable shows nothing (the open is dropped silently).
+
+**iPad: not built.** It is still a study; the sections below remain the plan for it. Android build steps are in [[Building and Testing]].
+
+## The original study
+
+A feasibility study for running Mate on Android tablets and iPads, written before the Android build. Items marked *(to be verified)* come from general knowledge, not from the research behind this page.
 
 ## Summary
 

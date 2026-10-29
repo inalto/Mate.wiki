@@ -7,7 +7,7 @@ Everything under `src/ink/` is pure TypeScript (no React, no DOM) and unit-teste
 - Pointer events with **pointer capture**; `getCoalescedEvents()` points are committed, `getPredictedEvents()` points only feed the live preview.
 - `PointerInfo { pointerType, buttons, isBarrel, isEraserEnd }` — bitmask tip 1, barrel 2, eraser 32. Barrel / eraser-end actions come from settings (`eraser | cursor | lasso | pan | none`) and act as a temporary tool while held.
 - **Palm rejection** (`off | low | high`, default high): a touch is rejected when `radius·2 > 20 px` (high) / 40 px (low); high also rejects multi-touch *drawing* (a second finger may still pinch/pan). Touch is suppressed while a pen is down and for 2 s after the pen lifts or hovers.
-- Touch draws only when "draw with finger" is on; otherwise one finger pans and two fingers pinch-zoom (0.1×–10×).
+- Finger action (`fingerAction`: Automatic / Draw / Pan, default Automatic): a finger draws by default, unless a pen was used in the last 2 s (Automatic) or Pan is chosen; two fingers always pan and pinch-zoom (0.1×–10×). Hold-to-shape works with a finger too; its dwell slop is 8 px for touch (2 px for pen and mouse).
 - Robustness: `lostpointercapture`, hover with no buttons, or a new pointer-down while a stroke is open all end/cancel the stale stroke so input can never get stuck; captures the adapter releases itself are ignored.
 
 ## Stabiliser (`ink/stabilize.ts`)
@@ -43,6 +43,12 @@ Real pressure is detected when any point has non-zero tilt or `|pressure − 0.5
 - **Resampling** (`ink/resample.ts`): Catmull-Rom → cubic Bézier fit, tangent clamp 1.26·chord, corners at turns > π/3 get flat tangents, adaptive subdivision (chord deviation 0.08 u, max 6° per step, ≤32 subdivisions per segment, ≤200k points). Then Ramer–Douglas–Peucker with `ε = 0.25 / 2^ceil(log2 zoom)` (clamped 2^±8); kept points keep their attributes.
 - **Capsule runs** (`ink/capsuleRuns.ts`): discs `{x,y,r}` from the streamlined points are merged into polylines of near-constant width; a new run starts when `r` leaves `[min − tol, max + tol]`, `tol = max(0.05, 0.06·minR, simplifyEps)`; run width = `rmin + rmax`. Drawn with round caps and joins — far cheaper than filling an outline polygon per stroke.
 - A single-point stroke renders as a filled disc.
+
+## Snapped shapes and line ends
+
+When a stroke snaps to a shape (`canvas/inkSnap.ts`, `shapes/recognize.ts`), a straight stroke becomes a `line` and a chevron stroke an `arrow`. After the snap commits, if `lineCapsPopover` is on, `canvas/CanvasView.tsx` opens the **Line ends** popover (`components/LineCapsPopover.tsx`, state in `stores/lineCaps.ts`) at the line's end point. It closes on the next pointer-down on the canvas, Escape, or 5 s without interaction. The selection bar's **Line ends** button opens it for a single selected line or arrow. A choice calls `setLineCaps(id, caps)`, one history entry named Line ends.
+
+`shapes/geometry.ts` `shapeOutline` returns the shaft plus one polyline per cap (`capOutline(kind, at, dir, width)`): the arrow head as before, a 16-segment dot, or a bar perpendicular to the shaft. `renderers/shape.ts` fills arrow and dot caps with the stroke colour and strokes bars; SVG, PDF and thumbnails go through the same outline. `effectiveCaps(el)` in `model/content.ts` turns a legacy `arrow` without caps into an end arrow.
 
 ## Rendering (`canvas/snapshot.ts`, `canvas/CanvasView.tsx`)
 
