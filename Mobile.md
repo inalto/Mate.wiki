@@ -6,6 +6,8 @@
 
 Since v0.8.0 a finger draws by default (Finger action: Automatic, Draw or Pan, with a toolbar toggle), hold-to-shape works with a finger, there are six more paper templates behind the Paper button, and the launcher icon is the Mate logo. Real pen hardware is still untested.
 
+Since v1.1.0, on a touch screen a quick one-finger swipe sideways turns the page when the sheet edge is in view (left for next, which adds a page at the end of the section; right for previous). It works on pages only, never in canvas mode, and has no setting. The lasso outline is dashed in touch mode, and an anticlockwise loop selects everything it touches (see [[Ink Engine]]). The swipe and lasso feel are not yet verified on a real device.
+
 What works:
 
 - The whole app in one webview: library, the ink canvas, typed maths, graphs, PDFs (pdf.js legacy build for older WebViews), the AI tutor and the maths engines.

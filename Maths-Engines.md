@@ -7,6 +7,10 @@ Mate has a calculator that is always there and works offline, and an optional pa
 | Compute Engine | nothing | none | Built in. Also draws the graph plotter. |
 | Wolfram\|Alpha | a free AppID and your permission | the query goes to Wolfram | Compute menu → Ask Wolfram\|Alpha |
 
+## Upright differentials
+
+Integrals written with an upright differential, `\mathrm{dx}` (what a handwriting recogniser or a pasted formula often gives), are accepted since v1.1.0. A LaTeX normaliser runs before the engine in both the graph panel and the maths panel and rewrites `\mathrm{dx}` and `\operatorname{d}x` to a plain `dx`; the recogniser is also asked for plain `dx`. Nothing else in the formula is changed.
+
 ## The Compute menu
 
 Select one typed-maths box. The selection bar shows **Compute ▸**. Pick an operation:

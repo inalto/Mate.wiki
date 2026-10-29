@@ -6,7 +6,7 @@ It is built with **Tauri 2** (Rust shell + core crate) and a **React 19 / TypeSc
 
 ## Status
 
-Version **1.0.0** is the current release (see below). Version **0.6.0** was the expansion release. Phases 1 to 5 shipped the app (v0.5.0 was the polish release). Phases 6, 8 and 9 add more AI providers, sharing and maths engines. Phase 7, the multilingual interface, is in progress. Phase 10, Android and iPad, is a feasibility study only (see [[Mobile]]). New in 0.6.0:
+Version **1.1.0** is the current release (see below). Version **0.6.0** was the expansion release. Phases 1 to 5 shipped the app (v0.5.0 was the polish release). Phases 6, 8 and 9 add more AI providers, sharing and maths engines. Phase 7, the multilingual interface, is in progress. Phase 10, Android and iPad, is a feasibility study only (see [[Mobile]]). New in 0.6.0:
 
 - **More AI providers.** Eleven cloud services, Ollama and LM Studio on your own computer, and any OpenAI-compatible server. See [[AI Providers]].
 - **Sharing.** Save a `.mate` copy into Dropbox, Google Drive, OneDrive, iCloud Drive or Nextcloud folders, or upload to Nextcloud and get a link. `.mate` files open with a double-click. See [[Sharing]].
@@ -45,6 +45,13 @@ Version **1.0.0** adds:
 - **A dockable toolbar.** Top, bottom, left or right, with the paper picker inside it. See [[Settings]].
 - **Media.** SVG images, and audio and video players on the page. See [[Media]].
 - **Dictation.** Record your voice and get text, through OpenAI, Groq, Mistral or a speech server of your own, only after you allow it. See [[Dictation]].
+
+Version **1.1.0** adds:
+
+- **Dictated maths.** Say an equation and get an equation box, in English, Italian, French, Spanish, German and Portuguese; an optional AI tidy-up. See [[Dictation]].
+- **Two-way lasso.** An anticlockwise loop selects everything it touches. See [[Ink Engine]].
+- **Swipe to turn pages** on touch screens. See [[Mobile]].
+- Integrals with an upright `dx` now work. See [[Maths Engines]].
 
 Next: more sharing routes, SymPy, a mobile build and native-speaker review of the translations. See [[Roadmap]].
 

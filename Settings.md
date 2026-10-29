@@ -73,6 +73,8 @@ See [AI tutor](AI-Tutor) for what is sent and when.
 - **Speech service**: OpenAI, Groq, Mistral, Local server or Custom. Cards show the default model and a **Get a key** link; **Model** is empty for the default; **Address** applies to Local server and Custom.
 - **API key** (optional for Local server and Custom): **Save** and **Remove**. Stored in the system keychain under `speech:<provider id>`.
 - **Send recordings to the speech service**: the permission. Nothing is recorded or sent for transcription until it is on and a service is set up. **Test** checks the setup.
+- **Convert spoken maths to notation** (on by default): a dictated equation becomes an equation box (or notation text inside a text box). The rewriting is local.
+- **Tidy dictation with the AI assistant** (off by default): sends the transcribed text, never the audio, to the AI provider to fix punctuation and write maths with LaTeX. Needs the AI permission and a key.
 
 See [Dictation](Dictation).
 

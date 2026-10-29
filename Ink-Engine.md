@@ -8,6 +8,7 @@ Everything under `src/ink/` is pure TypeScript (no React, no DOM) and unit-teste
 - `PointerInfo { pointerType, buttons, isBarrel, isEraserEnd }` — bitmask tip 1, barrel 2, eraser 32. Barrel / eraser-end actions come from settings (`eraser | cursor | lasso | pan | none`) and act as a temporary tool while held.
 - **Palm rejection** (`off | low | high`, default high): a touch is rejected when `radius·2 > 20 px` (high) / 40 px (low); high also rejects multi-touch *drawing* (a second finger may still pinch/pan). Touch is suppressed while a pen is down and for 2 s after the pen lifts or hovers.
 - Finger action (`fingerAction`: Automatic / Draw / Pan, default Automatic): a finger draws by default, unless a pen was used in the last 2 s (Automatic) or Pan is chosen; two fingers always pan and pinch-zoom (0.1×–10×). Hold-to-shape works with a finger too; its dwell slop is 8 px for touch (2 px for pen and mouse).
+- **Swipe to turn pages** (v1.1.0, touch only, page-mode pages only): a quick horizontal one-finger swipe, when the sheet edge in that direction is already in view, turns the page. Leftward goes to the next page, and on the last page it creates a new page at the end of the section; rightward goes to the previous page. It never applies in canvas mode and has no setting. A swipe that starts while zoomed in on the middle of the sheet pans as before.
 - Robustness: `lostpointercapture`, hover with no buttons, or a new pointer-down while a stroke is open all end/cancel the stale stroke so input can never get stuck; captures the adapter releases itself are ignored.
 
 ## Stabiliser (`ink/stabilize.ts`)
@@ -66,6 +67,6 @@ Stored colours are light-theme values. `mapInkColor(hex, theme)` is the identity
 ## Editing tools (`src/tools/`)
 
 - **Eraser**: `stroke` mode removes an element if any segment is within `radius + width/2` (radius = eraser width / 2 / zoom, so it's constant on screen); `partial` splits polylines at the circle and drops fragments shorter than 2 points. Never touches text boxes or tables; shapes/images follow settings. One history entry per drag.
-- **Lasso**: an element is selected when its bbox centre is inside the polygon or ≥ 50 % of its points are. Move, scale and rotate are pure functions; duplicate offsets +20,+20.
+- **Lasso**: the direction of the loop picks the mode. A **clockwise** loop selects what is inside: an element is selected when its bbox centre is inside the polygon or ≥ 50 % of its points are. An **anticlockwise** loop selects everything it **touches**: a stroke the loop crosses, a box the loop passes through, or an image the loop is drawn inside. The outline is dashed in touch mode. Move, scale and rotate are pure functions; duplicate offsets +20,+20.
 - **History**: `add | delete | update{before,after}` actions, multi-action entries, 100 entries / 50 MiB with oldest-first eviction; undo/redo apply inverse actions through the store (which persists them) and refuse entries that would exceed the page limit.
 - **Shortcuts**: data-driven map (`src/keys/shortcuts.ts`); Ctrl ⇒ Cmd on macOS; ignored while typing in text inputs but active over sliders and checkboxes.

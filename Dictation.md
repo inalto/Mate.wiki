@@ -11,6 +11,39 @@ Since v1.0.0 the **Dictate** button in the toolbar records your voice and turns 
 
 If you have not answered yet, a consent sheet asks whether recordings may be sent to the service. **Allow** saves the answer. **Not now** does not save anything, so Mate asks again the next time you press Dictate. The permission can also be changed in Settings, Dictation.
 
+## Spoken maths
+
+Since v1.1.0 a dictated equation becomes notation. Say "y equals x plus ten" and Mate inserts an equation box with `y = x + 10`, not the words.
+
+How it works:
+
+1. A **style hint** is sent with the audio, in the language of the interface, so the speech service writes numbers and symbols the way an equation is written. (Nothing is sent for the language System.)
+2. The transcript goes through a **local rewriter** that never leaves the device. It turns spoken maths into plain notation (`x^2`, `sqrt(2)*x`, `sin(x)`, `pi`, `(x + 1)/2`) and, if the whole utterance is a valid expression, inserts an equation box at the centre of the view.
+3. When you dictate **into a text box**, the notation is appended to the text as text instead of making a box.
+4. **Prose is never rewritten.** The result counts as maths only when at least one operator or function was found and nothing is left over (no stray word, no dangling operator, balanced brackets). Otherwise the original text is used unchanged, as a normal text box.
+
+Languages: English, Italian, French, Spanish, German and Portuguese. Other languages (Japanese, Chinese, ...) are kept as text.
+
+| Language | You say | You get |
+|---|---|---|
+| English | "y equals x plus ten" | `y = x + 10` |
+| Italian | "y uguale x più dieci" | `y = x + 10` |
+| French | "y égale x plus dix" | `y = x + 10` |
+| Spanish | "y es igual a x más diez" | `y = x + 10` |
+| German | "y gleich x plus zehn" | `y = x + 10` |
+| Portuguese | "y é igual a x mais dez" | `y = x + 10` |
+| English | "the square root of x squared plus one" | `sqrt(x^2) + 1` |
+| English | "y equals x plus one all over two" | `y = (x + 1)/2` |
+| Italian | "y uguale x più uno tutto fratto due" | `y = (x + 1)/2` |
+
+What it understands: number words (0 to 999 999, including compounds such as "venticinque", "fünfundzwanzig", "quatre-vingt-dix"), the usual operators and relations, powers ("squared", "alla terza", "to the n"), roots, fractions, "percent", functions ("sin of x"), Greek letter names and pi. "tutto fratto" / "all over" puts everything since the last `=`, `<` or `>` over the number that follows. A plain "fratto" / "over" between operands is just `/`, so "uno fratto due x" gives `1/2x` and Mate does not guess `1/(2x)`.
+
+Words that are also variables are treated carefully: "a" and Spanish "y" count as variables only next to an operator ("a > b" keeps `a`; "a hundred" drops it). Italian and Portuguese "e" ("and", "is") and Spanish "o", "e", "u" are **never** variables, so "x e y" stays prose. In English a bare "e" is the letter ("e to the x" gives `e^x`); in other languages say "numero di Nepero" and similar for the constant.
+
+## Tidy dictation with the AI assistant
+
+Optional and **off by default**. When on, the transcribed text (never the audio) is sent to the AI provider configured for the assistant, which fixes punctuation and writes maths as notation with LaTeX. It needs the AI assistant to be set up with its **consent** given and a key saved (see [[AI Providers]]); without them the switch does nothing and dictation works as before. If the call fails the plain transcript is used, so nothing is lost. The local rewriter above still runs on the plain transcript when this is off.
+
 ## Settings
 
 | Key | Setting | Default |
@@ -19,6 +52,8 @@ If you have not answered yet, a consent sheet asks whether recordings may be sen
 | `speechModel` | Model (empty uses the service default) | `""` |
 | `speechBaseUrl` | Address (Local server and Custom only; empty uses the default) | `""` |
 | `speechConsent` | Send recordings to the speech service | `null` (not answered) |
+| `dictationMath` | Convert spoken maths to notation | `true` |
+| `dictationTidy` | Tidy dictation with the AI assistant | `false` |
 
 The API key is not a setting. It is in the system keychain under the account `speech:<provider id>`, for example `speech:openai` (see [[Data Model]]). It is never shown again after saving and never reaches the web page.
 
@@ -40,7 +75,8 @@ An address must be `https://`, or `http://` on a local host (localhost, a loopba
 
 - Mate makes no speech call unless **Send recordings** is allowed **and** a service is set up (a key saved, or an address for the local and custom services). Rust checks this again for every recording.
 - The recording is made on this device and sent to the service you chose, and only to it. Mate keeps neither the audio nor the transcript apart from the text box you get.
-- A language hint is sent with the recording, taken from the interface language (nothing is sent when the language is System).
+- A language hint and a short style hint (so numbers and symbols come out as in an equation) are sent with the recording, taken from the interface language (nothing is sent when the language is System).
+- The spoken-maths rewriter runs on the device. **Tidy dictation with the AI assistant** is the one step that sends text elsewhere: the transcript (not the audio) goes to your AI provider, only when that switch, the AI permission and a key are all in place.
 - How the audio travels: the web page hands the recording to Rust as the raw request body, with two headers, `x-speech-mime` (the recording type) and `x-speech-language` (optional). Rust reads your settings and key, builds the multipart request and sends it, so the key never passes through JavaScript. Recordings over 25 MiB are refused.
 
 ## Platform notes
@@ -67,7 +103,9 @@ An address must be `https://`, or `http://` on a local host (localhost, a loopba
 ## Limits
 
 - One recording at a time, at most 5 minutes; no live (streaming) transcription.
-- No spoken punctuation commands; the service decides the punctuation.
+- No spoken punctuation commands; the service decides the punctuation (the AI tidy-up can fix it).
+- Spoken maths: number words above 999 999 and units are not handled; no operator precedence is inferred beyond what the words say; a power takes one operand, so a longer exponent needs spoken parentheses; a mixed or unclear sentence stays as text. It is a best effort on a transcript, so check the box.
+- Live provider calls (including the AI tidy-up) have not been tried against real services yet.
 - Linux and iPad microphones are untested, and the macOS entitlement is missing (see above).
 
 See also [[Settings]], [[AI Providers]] (the tutor's providers and permission) and [[Roadmap]].
