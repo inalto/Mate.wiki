@@ -7,6 +7,8 @@
 - [[Sharing]]
 - [[Maths Engines]]
 - [[Code]]
+- [[Whiteboard]]
+- [[Mind Maps]]
 - [[Media]]
 - [[Dictation]]
 - [[Languages]]

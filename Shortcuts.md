@@ -33,6 +33,10 @@ Rules:
 | Shape | `S` |
 | Text | `T` |
 | Insert space | `N` |
+| Connector | `C` |
+| Frame | `F` |
+| Note | `Shift+N` |
+| Mind map | `M` |
 | Preset 1 to 9 (fixed) | `Alt+1` to `Alt+9` |
 | Pan, hold (fixed) | `Space` |
 
@@ -67,6 +71,7 @@ Rules:
 | Send backward | `Ctrl+[` |
 | Bring to front | `Ctrl+Shift+]` |
 | Send to back | `Ctrl+Shift+[` |
+| Lock or unlock selection | `Ctrl+Shift+L` |
 
 ### View
 
@@ -76,6 +81,31 @@ Rules:
 | Zoom out | `Ctrl+-` |
 | Reset zoom | `Ctrl+0` |
 | Toggle sidebar | `Ctrl+\` |
+| Fit page to screen | `Shift+1` |
+| Zoom to selection | `Shift+2` |
+| Start presentation | `Ctrl+Shift+P` |
+
+### Mind map (not rebindable)
+
+With a mind map selected and a topic focused:
+
+| Action | Keys |
+|---|---|
+| Add child | `Tab` |
+| Focus parent | `Shift+Tab` |
+| Add sibling after / before | `Enter` / `Shift+Enter` |
+| Remove topic | `Delete` or `Backspace` |
+| Move between topics | arrow keys |
+| Edit topic | `F2` or any letter |
+
+### Presentation (not rebindable)
+
+| Action | Keys |
+|---|---|
+| Next frame | `ArrowRight`, `PageDown` or a tap on Space |
+| Previous frame | `ArrowLeft` or `PageUp` |
+| First / last frame | `Home` / `End` |
+| Exit | `Escape` |
 
 ### Pages
 

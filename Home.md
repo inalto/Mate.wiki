@@ -6,7 +6,7 @@ It is built with **Tauri 2** (Rust shell + core crate) and a **React 19 / TypeSc
 
 ## Status
 
-Version **1.1.0** is the current release (see below). Version **0.6.0** was the expansion release. Phases 1 to 5 shipped the app (v0.5.0 was the polish release). Phases 6, 8 and 9 add more AI providers, sharing and maths engines. Phase 7, the multilingual interface, is in progress. Phase 10, Android and iPad, is a feasibility study only (see [[Mobile]]). New in 0.6.0:
+Version **1.2.0** is the current release (see below). Version **0.6.0** was the expansion release. Phases 1 to 5 shipped the app (v0.5.0 was the polish release). Phases 6, 8 and 9 add more AI providers, sharing and maths engines. Phase 7, the multilingual interface, is in progress. Phase 10, Android and iPad, is a feasibility study only (see [[Mobile]]). New in 0.6.0:
 
 - **More AI providers.** Eleven cloud services, Ollama and LM Studio on your own computer, and any OpenAI-compatible server. See [[AI Providers]].
 - **Sharing.** Save a `.mate` copy into Dropbox, Google Drive, OneDrive, iCloud Drive or Nextcloud folders, or upload to Nextcloud and get a link. `.mate` files open with a double-click. See [[Sharing]].
@@ -53,6 +53,13 @@ Version **1.1.0** adds:
 - **Swipe to turn pages** on touch screens. See [[Mobile]].
 - Integrals with an upright `dx` now work. See [[Maths Engines]].
 
+Version **1.2.0** adds:
+
+- **Whiteboard tools.** Connectors that stay attached, text inside shapes, auto-complete arrows, sticky notes, frames and a presentation mode. See [[Whiteboard]].
+- **Mind maps.** Keyboard-driven topic trees with four styles, three layouts, drag to re-parent and FreeMind and OPML import. See [[Mind Maps]].
+- **Selection polish.** Rotate handle, lock, smart guides, Alt+drag copies, fit page, export selection and copy as image. See [[Whiteboard]].
+- The new tools and settings are translated into all eight languages. See [[Languages]].
+
 Next: more sharing routes, SymPy, a mobile build and native-speaker review of the translations. See [[Roadmap]].
 
 Source: https://github.com/inalto/Mate
@@ -65,6 +72,8 @@ Source: https://github.com/inalto/Mate
 - [[Maths Engines]] — the Compute menu, Check locally, Wolfram|Alpha
 - [[Languages]] — change the language, review status, contribute a translation
 - [[Media]] — SVG, audio and video on a page: inserting, players, export, limits
+- [[Whiteboard]] — connectors, shape text, notes, frames, presentation, lock, smart guides
+- [[Mind Maps]] — keyboard-driven topic trees, styles, layouts, import
 - [[Dictation]] — speech to text: setup, providers, privacy, platform notes, troubleshooting
 - [[Code]] — running JavaScript, TypeScript and Python in code blocks
 - [[Mobile]] — feasibility study for Android tablets and iPads

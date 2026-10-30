@@ -31,6 +31,7 @@ Settings are stored in `settings.json` in the app data folder. A value of the wr
 - **Orientation**: Portrait or Landscape. Applies to new paper-mode pages.
 - **Align text to lines**: typed text snaps to the ruled lines.
 - **Snap to grid**: shapes, strokes and moves snap to the grid background.
+- **Smart guides**: while moving or resizing, snap to the edges, centres and spacing of other elements; hold Ctrl (Cmd) to suspend (`smartGuides`).
 
 ### Writing
 
@@ -117,6 +118,14 @@ Defaults are the values in `src/model/constants.ts`; Rust reads the same values 
 | `defaultPageOrientation` | Orientation | `portrait` |
 | `alignTextToLines` | Align text to lines | `true` |
 | `snapToGrid` | Snap to grid | `false` |
+| `smartGuides` | Smart guides | `true` |
+| `defaultConnectorMode` | Connector routing (set from the Connector tool menu) | `curve` |
+| `defaultConnectorColor` | Connector colour (Connector tool menu) | `#000000` |
+| `defaultConnectorWidth` | Connector width (Connector tool menu) | `3` |
+| `defaultConnectorDash` | Connector dash, `solid` or `dashed` (Connector tool menu) | `solid` |
+| `defaultNoteColor` | Colour of new sticky notes: `yellow`, `orange`, `pink`, `green`, `blue`, `purple`, `grey` or `white` | `yellow` |
+| `presentBlackBackground` | Presentation: paint outside the frame black (Present bar menu) | `true` |
+| `presentFill` | Presentation: fill the screen with the frame instead of fitting it (Present bar menu) | `false` |
 | `toolbarDock` | Toolbar position | `top` |
 | `defaultPenColor` | Pen colour | `#000000` |
 | `defaultPenWidth` | Pen width | `4.11` |

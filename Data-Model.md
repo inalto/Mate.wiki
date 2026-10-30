@@ -34,6 +34,20 @@ Type-specific data and optional meta live in the `content` JSON: `zIndex`, `rota
 
 **Media.** Element type `media` (TS `ElementType` and Rust `model::ElementType` match). `imageUrl` holds the asset id, as images do, so asset garbage collection keeps the file; `points[0]` is the top-left anchor and `width` and `height` are the box (as images do); `content` is `{ kind: "audio" | "video", title? }`. Default boxes: audio 320 × 56, video 480 × 270.
 
+**Lock.** Any element may carry `content.locked = true`. A locked element is skipped by every transform, restyle, erase, delete, align, group and lasso or marquee pick. Copies and pastes drop the flag.
+
+**Connectors.** Element type `connector`. `points` holds the two absolute endpoints (always current); `color` and `width` style the line. `content` is `{ mode: "straight" | "curve" | "elbow", source?, target?, caps, dash?, label?, route }`. `source` and `target` are `{ id, side }` with `side` one of `top`, `right`, `bottom`, `left` or `auto`; an end with no binding is free. `caps` are line ends (`none`, `arrow`, `dot`, `bar`, `diamond`). `label` is `{ text, t }` with `t` from 0 to 1 along the path. `route` is the cached routed polyline in page units (curves flattened to 32 segments). The store reroutes connectors in the same history entry as the change that moved an element they are bound to.
+
+**Shape text.** A shape may carry `content.label = { text, fontSize, color, align }`.
+
+**Cards (sticky notes).** A text box may carry `content.card = { background, radius, shadow, border }`: `radius` 0, 8 or 16; `shadow` `none`, `soft` or `paper`; `background` a swatch id (`yellow`, `orange`, `pink`, `green`, `blue`, `purple`, `grey`, `white`) or a colour. A note is a text box with a card.
+
+**Frames.** Element type `frame`: `points[0]` is the top-left corner, `width` and `height` the size, and `content` is `{ title, background?, order }`. Contents are not stored: an element belongs to the smallest frame that contains its centre. `order` sets the presentation sequence (ties break on creation time).
+
+**Mind maps.** Element type `mindmap`: `content` is `{ layout: "left" | "right" | "balance", style: 1 | 2 | 3 | 4, root }` where each node is `{ id, text, children, collapsed?, color? }`. `points[0]` is the root centre. Layout is computed on the fly and not stored. Mind maps and frames ignore `rotation`.
+
+The TypeScript `ElementType` and Rust `model::ElementType` both include `connector`, `frame` and `mindmap`.
+
 **Assets.** Kinds are sniffed from the file content (the `infer` crate; SVG by its `<svg` text), stored under the asset folder by hash, and size-capped per kind:
 
 | Kind | Types | Cap |
